@@ -67,7 +67,7 @@ ul{margin:6px 0;padding-left:20px;line-height:1.55}
 <main>
 <section id="tab-home" class="tab active">
 <div class="card"><h2 id="greet">Konnichiwa, Tabish!</h2>
-<p class="small">Your dream: Japan 🇯🇵 — BSc Nursing, then Japan as a nurse. 15 minutes a day is enough. Day 1 is already done!</p>
+<p class="small">15 minutes a day is enough. Day 1 is already done!</p>
 <button class="btn" onclick="showTab('play')">▶ Play today's game</button>
 <button class="btn blue" onclick="showTab('lessons')">📚 Open lessons</button></div>
 <div class="card" id="installCard"><h2>📲 Install this app</h2>
@@ -86,27 +86,12 @@ ul{margin:6px 0;padding-left:20px;line-height:1.55}
 <div class="card"><h2>Katakana カタカナ — for outside words</h2><p class="small">Same sounds, different shapes. Your name Tabish is written in Katakana: タビッシュ (Tabisshu).</p><div class="grid" id="katakana"></div></div>
 <div class="card"><h2>First 10 Kanji 漢字</h2><p class="small">Picture-signs from China. Each sign has a meaning. Learn these later — no hurry.</p><div class="grid" id="kanji"></div></div>
 </section>
-<section id="tab-japan" class="tab">
-<div class="card"><h2>🇯🇵 Your Japan roadmap</h2>
-<ul>
-<li><b>Now:</b> 12th Science + 15 min Japanese daily (this app).</li>
-<li><b>Next:</b> BSc Nursing — Jaipur (RUHS) or Bihar (BCECE). Forms come around March–April 2027.</li>
-<li><b>During BSc (4 years):</b> Japanese N5 → N4 → N3 → N2, step by step.</li>
-<li><b>Route 1 — Kaigo (caregiver):</b> Japanese N4 level + care skills test + care Japanese test → SSW visa → Japan sooner. Salary about ₹90,000–1.3 lakh/month.</li>
-<li><b>Route 2 — Kangoshi (nurse):</b> BSc + Japanese N1 + Japan's national nurse exam (in Japanese). Salary about ₹1.5–2.2 lakh/month.</li>
-</ul>
-<p class="small">Warning: anyone who says "Japan without learning Japanese, pay first" is cheating you. Language is the key.</p></div>
-<div class="card"><h2>Language levels</h2>
-<ul><li><b>N5</b> — basic speaking (3–4 months)</li><li><b>N4</b> — Japan-ready for kaigo (8–12 months)</li><li><b>N3</b> — daily conversation (1.5–2 years)</li><li><b>N2</b> — strong Japanese (2.5–3.5 years)</li><li><b>N1</b> — nurse exam level (3–4 years)</li></ul>
-<p class="small">Speaking Japanese is easy for Hindi speakers — same sounds, sentence ends with the verb, just like Hindi. Writing Kanji is the long part.</p></div>
-</section>
 </main>
 <nav>
 <button data-tab="home" class="active" onclick="showTab('home')"><span class="ic">🏠</span>Home</button>
 <button data-tab="play" onclick="showTab('play')"><span class="ic">🎮</span>Play</button>
 <button data-tab="lessons" onclick="showTab('lessons')"><span class="ic">📚</span>Lessons</button>
 <button data-tab="letters" onclick="showTab('letters')"><span class="ic">あ</span>Letters</button>
-<button data-tab="japan" onclick="showTab('japan')"><span class="ic">🇯🇵</span>Japan</button>
 </nav>
 <script>
 const HIRAGANA=[["あ","a","अ"],["い","i","इ"],["う","u","उ"],["え","e","ए"],["お","o","ओ"],["か","ka","क"],["き","ki","कि"],["く","ku","कु"],["け","ke","के"],["こ","ko","को"],["さ","sa","स"],["し","shi","शि"],["す","su","सु"],["せ","se","से"],["そ","so","सो"],["た","ta","त"],["ち","chi","चि"],["つ","tsu","त्सु"],["て","te","ते"],["と","to","तो"],["な","na","न"],["に","ni","नि"],["ぬ","nu","नु"],["ね","ne","ने"],["の","no","नो"],["は","ha","ह"],["ひ","hi","हि"],["ふ","fu","फु"],["へ","he","हे"],["ほ","ho","हो"],["ま","ma","म"],["み","mi","मि"],["む","mu","मु"],["め","me","मे"],["も","mo","मो"],["や","ya","य"],["ゆ","yu","यु"],["よ","yo","यो"],["ら","ra","र"],["り","ri","रि"],["る","ru","रु"],["れ","re","रे"],["ろ","ro","रो"],["わ","wa","व"],["を","wo","वो"],["ん","n","न्"]];
