@@ -32,7 +32,24 @@ main{padding:16px;max-width:640px;margin:0 auto}
 .jp{font-size:19px;font-weight:700}
 .romaji{color:#888;font-size:14px}
 .meaning{color:#555;font-size:14px}
-.speak{border:none;background:#fff3e0;border-radius:50%;width:42px;height:42px;font-size:19px;cursor:pointer;flex:none}
+/* 3D green speaker button (like the photo Tabish sent) */
+.speak{display:inline-flex;align-items:center;justify-content:center;position:relative;border:none;cursor:pointer;flex:none;width:50px;height:50px;border-radius:50%;padding:0;
+background:radial-gradient(circle at 50% 78%,#14b8a6 0%,#0d9488 34%,#0f766e 58%,#134e4a 100%);
+box-shadow:0 0 0 3px #2ee6a8,0 0 0 4px #10b981,inset 0 6px 10px rgba(0,0,0,.55),inset 0 -6px 10px rgba(45,255,190,.35),0 6px 10px rgba(0,0,0,.35);
+transition:transform .07s ease,box-shadow .07s ease;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+.speak svg{width:62%;height:62%;display:block;margin:auto;filter:drop-shadow(0 2px 2px rgba(0,0,0,.45));pointer-events:none}
+.speak:active,.speak.pressed{transform:translateY(4px) scale(.93);
+box-shadow:0 0 0 3px #2ee6a8,0 0 0 4px #0ea371,inset 0 8px 14px rgba(0,0,0,.7),inset 0 -3px 6px rgba(45,255,190,.25),0 1px 3px rgba(0,0,0,.4)}
+.speak.big{width:84px;height:84px}
+.speak.mini{width:30px;height:30px;box-shadow:0 0 0 2px #2ee6a8,0 0 0 3px #10b981,inset 0 4px 7px rgba(0,0,0,.55),inset 0 -4px 7px rgba(45,255,190,.35),0 4px 7px rgba(0,0,0,.3)}
+.speak.mini:active,.speak.mini.pressed{transform:translateY(3px) scale(.92);box-shadow:0 0 0 2px #2ee6a8,0 0 0 3px #0ea371,inset 0 6px 10px rgba(0,0,0,.7),0 1px 2px rgba(0,0,0,.4)}
+.speak .wv{opacity:.95}
+.speak.speaking .wv{animation:wvpulse .45s ease-in-out infinite alternate}
+.speak.speaking .wv2{animation-delay:.15s}
+.speak.speaking .wv3{animation-delay:.3s}
+@keyframes wvpulse{from{opacity:.25}to{opacity:1}}
+.quiz-speak-row{display:flex;align-items:center;gap:16px;margin:8px 0 4px}
+.kana .speak{margin:6px auto 0}
 .grid{display:grid;grid-template-columns:repeat(5,1fr);gap:8px}
 .kana{background:#fff;border:2px solid #f1e3d3;border-radius:12px;padding:10px 2px;text-align:center;cursor:pointer;box-shadow:0 3px 0 #f1e3d3}
 .kana:active{transform:translateY(2px);box-shadow:none}
@@ -127,21 +144,76 @@ document.getElementById('greet').textContent=(hr<11?'Ohayou gozaimasu':hr<17?'Ko
 function showTab(name){document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));
 document.getElementById('tab-'+name).classList.add('active');
 document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('active',b.dataset.tab===name));window.scrollTo(0,0)}
-function speak(text){try{const u=new SpeechSynthesisUtterance(text);u.lang='ja-JP';u.rate=.85;speechSynthesis.cancel();speechSynthesis.speak(u)}catch(e){}}
+
+const SPEAKER_SVG='<svg viewBox="0 0 64 64" aria-hidden="true"><path d="M10 26h9l16-14v40L19 38h-9z" fill="#ecfeff"/><path class="wv wv1" d="M41 25c3.4 3.4 3.4 10.6 0 14" fill="none" stroke="#ecfeff" stroke-width="4.5" stroke-linecap="round"/><path class="wv wv2" d="M47 19c6 6 6 20 0 26" fill="none" stroke="#ecfeff" stroke-width="4.5" stroke-linecap="round"/><path class="wv wv3" d="M53 13c8.6 8.6 8.6 29.4 0 38" fill="none" stroke="#ecfeff" stroke-width="4.5" stroke-linecap="round"/></svg>';
+function speakBtn(text,romaji,cls){return '<button type="button" class="speak '+(cls||'')+'" aria-label="Listen" onclick="speak(\''+text+'\',\''+(romaji||'')+'\',this)">'+SPEAKER_SVG+'</button>'}
+/* --- Voice engine: har click par awaaz aani chahiye --- */
+let jaVoice=null,voicesLoaded=false,currentUtt=null,speakToken=0,audioCtx=null;
+function loadVoices(){try{const vs=speechSynthesis.getVoices()||[];if(vs.length)voicesLoaded=true;
+jaVoice=vs.find(v=>/^ja/i.test(v.lang)&&/google/i.test(v.name))||vs.find(v=>/^ja/i.test(v.lang))||null}catch(e){}}
+if('speechSynthesis' in window){loadVoices();speechSynthesis.addEventListener('voiceschanged',loadVoices)}
+function unlockAudio(){try{if(!audioCtx)audioCtx=new (window.AudioContext||window.webkitAudioContext)();
+if(audioCtx.state==='suspended')audioCtx.resume()}catch(e){}
+try{loadVoices();speechSynthesis.resume()}catch(e){}}
+document.addEventListener('pointerdown',unlockAudio,{passive:true});
+function tone(freqs,dur,type,vol){try{unlockAudio();if(!audioCtx)return;const t0=audioCtx.currentTime;
+freqs.forEach((f,i)=>{const o=audioCtx.createOscillator(),g=audioCtx.createGain();
+o.type=type||'sine';o.frequency.value=f;g.gain.setValueAtTime(vol||.18,t0+i*(dur*.75));
+g.gain.exponentialRampToValueAtTime(.001,t0+i*(dur*.75)+dur);
+o.connect(g);g.connect(audioCtx.destination);o.start(t0+i*(dur*.75));o.stop(t0+i*(dur*.75)+dur+.02)})}catch(e){}}
+function speak(text,romaji,btn){
+  unlockAudio();
+  if(btn){btn.classList.add('pressed');setTimeout(()=>btn.classList.remove('pressed'),180)}
+  if(!('speechSynthesis' in window)){tone([660,880],.18);return}
+  loadVoices();
+  const token=++speakToken;
+  const clearBtn=()=>{if(btn&&token===speakToken)btn.classList.remove('speaking')};
+  const attempt=(n)=>{
+    if(token!==speakToken)return;
+    try{
+      speechSynthesis.resume();
+      // Japanese voice phone mein na ho to romaji English awaaz mein bolo,
+      // taaki khamoshi ki jagah kam se kam awaaz to aaye.
+      const useRomaji=!jaVoice&&voicesLoaded&&romaji;
+      const u=new SpeechSynthesisUtterance(useRomaji?romaji:text);
+      currentUtt=u; // reference rakho, warna Chrome utterance ko beech mein gira deta hai
+      u.lang=useRomaji?'en-US':'ja-JP';
+      if(jaVoice&&!useRomaji)u.voice=jaVoice;
+      u.rate=.85;u.pitch=1;u.volume=1;
+      let started=false;
+      u.onstart=()=>{started=true;if(btn)btn.classList.add('speaking')};
+      u.onend=clearBtn;
+      u.onerror=()=>{clearBtn();if(n<1&&token===speakToken)setTimeout(()=>attempt(n+1),120)};
+      speechSynthesis.speak(u);
+      // Awaaz shuru hi na ho to ek baar dobara koshish karo
+      setTimeout(()=>{if(token===speakToken&&!started&&!speechSynthesis.speaking&&n<1)attempt(n+1)},900);
+      // Lambi line par Chrome pause ho jata hai — resume karte raho
+      const iv=setInterval(()=>{if(token!==speakToken||!speechSynthesis.speaking){clearInterval(iv);return}
+        try{speechSynthesis.resume()}catch(e){}},4000);
+    }catch(e){clearBtn()}
+  };
+  // cancel() ke turant baad speak() Android Chrome par awaaz kha jata hai,
+  // isliye pehle wali awaaz band karke chhota sa gap do.
+  if(speechSynthesis.speaking||speechSynthesis.pending){
+    try{speechSynthesis.cancel()}catch(e){}
+    setTimeout(()=>attempt(0),90);
+  }else attempt(0);
+}
+
 function kanaGrid(id,data,markable){const el=document.getElementById(id);
 data.forEach(([k,r,h])=>{const d=document.createElement('div');d.className='kana'+(markable&&S.known.includes(k)?' known':'');
-d.innerHTML='<span class="k">'+k+'</span><span class="r">'+r+'</span><span class="h">'+h+'</span>';
-d.onclick=()=>{speak(k);if(markable){if(S.known.includes(k))S.known=S.known.filter(x=>x!==k);else{S.known.push(k);S.xp+=2}d.classList.toggle('known');save()}};
+d.innerHTML='<span class="k">'+k+'</span><span class="r">'+r+'</span><span class="h">'+h+'</span><span class="speak mini" role="img" aria-label="Listen">'+SPEAKER_SVG+'</span>';
+d.onclick=()=>{const b=d.querySelector('.speak');b.classList.add('pressed');setTimeout(()=>b.classList.remove('pressed'),180);speak(k,r,b);if(markable){if(S.known.includes(k))S.known=S.known.filter(x=>x!==k);else{S.known.push(k);S.xp+=2}d.classList.toggle('known');save()}};
 el.appendChild(d)})}
 kanaGrid('hiragana',HIRAGANA,true);kanaGrid('katakana',KATAKANA,false);
 const kg=document.getElementById('kanji');
 KANJI.forEach(([k,r,m])=>{const d=document.createElement('div');d.className='kana';
-d.innerHTML='<span class="k">'+k+'</span><span class="r">'+r+'</span><span class="h">'+m+'</span>';
-d.onclick=()=>speak(k);kg.appendChild(d)});
+d.innerHTML='<span class="k">'+k+'</span><span class="r">'+r+'</span><span class="h">'+m+'</span><span class="speak mini" role="img" aria-label="Listen">'+SPEAKER_SVG+'</span>';
+d.onclick=()=>{const b=d.querySelector('.speak');b.classList.add('pressed');setTimeout(()=>b.classList.remove('pressed'),180);speak(k,r.split(' / ')[0],b)};kg.appendChild(d)});
 const L=document.getElementById('lessons');
 LESSONS.forEach((les,i)=>{const c=document.createElement('div');c.className='card';
 let html='<div class="lesson-head" onclick="this.nextElementSibling.style.display=this.nextElementSibling.style.display===\'none\'?\'block\':\'none\'"><h2>'+les.t+'</h2>'+(S.done.includes(i)?'<span class="done-tag">✓ Done</span>':'')+'</div><div style="display:'+(i===0?'block':'none')+'">';
-les.p.forEach(([jp,r,m])=>{html+='<div class="phrase"><div><div class="jp">'+jp+'</div><div class="romaji">'+r+'</div><div class="meaning">'+m+'</div></div><button class="speak" onclick="speak(\''+jp+'\')">🔊</button></div>'});
+les.p.forEach(([jp,r,m])=>{html+='<div class="phrase"><div><div class="jp">'+jp+'</div><div class="romaji">'+r+'</div><div class="meaning">'+m+'</div></div>'+speakBtn(jp,r)+'</div>'});
 html+='<button class="btn" onclick="markDone('+i+',this)">Mark lesson complete (+10 XP)</button></div>';
 c.innerHTML=html;L.appendChild(c)});
 function markDone(i,btn){if(!S.done.includes(i)){S.done.push(i);S.xp+=10;save();btn.textContent='✓ Completed — well done!'}else btn.textContent='✓ Already completed'}
@@ -161,19 +233,23 @@ function showQ(){const c=document.getElementById('quizCard');c.style.display='bl
 if(quiz.i>=quiz.qs.length||quiz.hearts<=0){const passed=quiz.hearts>0&&quiz.score>=5;
 if(passed&&!S.levels.includes(quiz.level)){S.levels.push(quiz.level)}
 S.xp+=quiz.score*2;save();renderPath();
+if(passed)tone([659,880,1318],.28,'sine',.2);
 c.innerHTML='<h2>'+(passed?'🎉 Level complete!':'💔 Hearts finished')+'</h2><p>Score: '+quiz.score+' / '+quiz.qs.length+' · +'+(quiz.score*2)+' XP</p><button class="btn" onclick="startQuiz('+quiz.level+')">Play again</button>';
 c.scrollIntoView({behavior:'smooth'});return}
 const q=quiz.qs[quiz.i];
 let html='<p class="small">Question '+(quiz.i+1)+' of '+quiz.qs.length+' · ❤️ '+quiz.hearts+'</p><div class="bar"><div style="width:'+(quiz.i/quiz.qs.length*100)+'%"></div></div>';
-if(q.listen){html+='<h2>🔊 Listen — what does it mean?</h2><button class="btn blue" onclick="speak(\''+q.item[0]+'\')">🔊 Play sound</button>'}
-else html+='<h2>What does this mean?</h2><div class="jp" style="font-size:26px">'+q.item[0]+'</div><div class="romaji">'+q.item[1]+'</div><button class="speak" onclick="speak(\''+q.item[0]+'\')">🔊</button>';
+if(q.listen){html+='<h2>Listen — what does it mean?</h2><div class="quiz-speak-row">'+speakBtn(q.item[0],q.item[1],'big')+'<span class="small">Tap the speaker to hear it again</span></div>'}
+else html+='<h2>What does this mean?</h2><div class="quiz-speak-row">'+speakBtn(q.item[0],q.item[1],'big')+'<div><div class="jp" style="font-size:26px">'+q.item[0]+'</div><div class="romaji">'+q.item[1]+'</div></div></div>';
 q.opts.forEach(o=>{html+='<button class="opt" onclick="answer(this,\''+o[2].replace(/'/g,"\\'")+'\')">'+o[2]+'</button>'});
 c.innerHTML=html;c.scrollIntoView({behavior:'smooth'});
-if(q.listen)setTimeout(()=>speak(q.item[0]),300)}
+// Har naya question aate hi awaaz apne aap bole
+setTimeout(()=>{const b=c.querySelector('.speak');speak(q.item[0],q.item[1],b)},350)}
 function answer(btn,choice){const q=quiz.qs[quiz.i];const right=choice===q.item[2];
 document.querySelectorAll('.opt').forEach(b=>{b.disabled=true;if(b.textContent===q.item[2])b.classList.add('right')});
-if(right){quiz.score++}else{btn.classList.add('wrong');quiz.hearts--;document.getElementById('hearts').textContent=quiz.hearts}
-setTimeout(()=>{quiz.i++;showQ()},1100)}
+if(right){quiz.score++;tone([880,1318],.22,'sine',.2)}else{btn.classList.add('wrong');quiz.hearts--;document.getElementById('hearts').textContent=quiz.hearts;tone([220,155],.3,'triangle',.2)}
+// Sahi shabd ki awaaz dobara sunao taaki kaan mein baith jaye
+setTimeout(()=>speak(q.item[0],q.item[1],document.querySelector('#quizCard .speak')),450);
+setTimeout(()=>{quiz.i++;showQ()},1900)}
 let deferredPrompt=null;
 window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferredPrompt=e});
 document.getElementById('installBtn').onclick=async()=>{
