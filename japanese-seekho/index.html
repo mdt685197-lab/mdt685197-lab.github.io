@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Japanese Seekho</title>
+<meta name="theme-color" content="#e63946">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Japanese Seekho">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon.svg">
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;font-family:system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;background:#fff8f0;color:#222;padding-bottom:76px}
+header{position:sticky;top:0;background:#e63946;color:#fff;padding:14px 16px;z-index:10;box-shadow:0 2px 8px rgba(0,0,0,.15)}
+header h1{margin:0;font-size:20px}
+.stats{display:flex;gap:14px;font-size:14px;margin-top:4px;font-weight:600}
+main{padding:16px;max-width:640px;margin:0 auto}
+.tab{display:none}.tab.active{display:block}
+.card{background:#fff;border:2px solid #f1e3d3;border-radius:16px;padding:16px;margin-bottom:14px;box-shadow:0 2px 0 #f1e3d3}
+.card h2{margin:0 0 8px;font-size:18px}
+.btn{display:block;width:100%;padding:14px;border:none;border-radius:14px;background:#58cc02;color:#fff;font-size:16px;font-weight:700;box-shadow:0 4px 0 #46a302;cursor:pointer;margin-top:10px}
+.btn:active{transform:translateY(3px);box-shadow:0 1px 0 #46a302}
+.btn.red{background:#e63946;box-shadow:0 4px 0 #b02334}
+.btn.blue{background:#1cb0f6;box-shadow:0 4px 0 #1899d6}
+.btn.ghost{background:#fff;color:#1cb0f6;border:2px solid #e5e5e5;box-shadow:0 4px 0 #e5e5e5}
+.phrase{display:flex;justify-content:space-between;align-items:center;padding:10px 0;border-bottom:1px solid #f3e9dc}
+.phrase:last-child{border-bottom:none}
+.jp{font-size:19px;font-weight:700}
+.romaji{color:#888;font-size:14px}
+.meaning{color:#555;font-size:14px}
+.speak{border:none;background:#fff3e0;border-radius:50%;width:42px;height:42px;font-size:19px;cursor:pointer;flex:none}
+.grid{display:grid;grid-template-columns:repeat(5,1fr);gap:8px}
+.kana{background:#fff;border:2px solid #f1e3d3;border-radius:12px;padding:10px 2px;text-align:center;cursor:pointer;box-shadow:0 3px 0 #f1e3d3}
+.kana:active{transform:translateY(2px);box-shadow:none}
+.kana .k{font-size:26px;font-weight:700;display:block}
+.kana .r{font-size:12px;color:#888;display:block}
+.kana .h{font-size:12px;color:#e63946;display:block}
+.kana.known{border-color:#58cc02;background:#f0ffe6}
+.node{display:flex;align-items:center;gap:14px;padding:12px 0}
+.dot{width:58px;height:58px;border-radius:50%;border:none;font-size:24px;background:#58cc02;color:#fff;box-shadow:0 5px 0 #46a302;cursor:pointer;flex:none}
+.dot.locked{background:#e5e5e5;box-shadow:0 5px 0 #c9c9c9}
+.dot.done{background:#ffc800;box-shadow:0 5px 0 #e0a800}
+nav{position:fixed;bottom:0;left:0;right:0;background:#fff;border-top:2px solid #f1e3d3;display:flex;z-index:10}
+nav button{flex:1;border:none;background:none;padding:9px 0 7px;font-size:12px;font-weight:700;color:#999;cursor:pointer}
+nav button .ic{display:block;font-size:22px}
+nav button.active{color:#e63946}
+.opt{display:block;width:100%;text-align:left;padding:14px;margin:8px 0;border:2px solid #e5e5e5;border-radius:14px;background:#fff;font-size:16px;cursor:pointer;box-shadow:0 3px 0 #e5e5e5}
+.opt.right{border-color:#58cc02;background:#d7ffb8}
+.opt.wrong{border-color:#ff4b4b;background:#ffdfe0}
+.bar{height:14px;background:#e5e5e5;border-radius:8px;overflow:hidden;margin:10px 0}
+.bar div{height:100%;background:#58cc02;width:0;transition:width .3s}
+.small{font-size:13px;color:#777}
+ul{margin:6px 0;padding-left:20px;line-height:1.55}
+.lesson-head{display:flex;justify-content:space-between;align-items:center;cursor:pointer}
+.done-tag{color:#58cc02;font-weight:700;font-size:13px}
+</style>
+</head>
+<body>
+<header>
+<h1>🇯🇵 Japanese Seekho</h1>
+<div class="stats"><span>🔥 <span id="streak">0</span> day streak</span><span>⭐ <span id="xp">0</span> XP</span><span>❤️ <span id="hearts">5</span></span></div>
+</header>
+<main>
+<section id="tab-home" class="tab active">
+<div class="card"><h2 id="greet">Konnichiwa, Tabish!</h2>
+<p class="small">Your dream: Japan 🇯🇵 — BSc Nursing, then Japan as a nurse. 15 minutes a day is enough. Day 1 is already done!</p>
+<button class="btn" onclick="showTab('play')">▶ Play today's game</button>
+<button class="btn blue" onclick="showTab('lessons')">📚 Open lessons</button></div>
+<div class="card" id="installCard"><h2>📲 Install this app</h2>
+<p class="small">Tap Install, and this app will sit on your home screen like a proper app.</p>
+<button class="btn red" id="installBtn">Install app</button>
+<p class="small" id="installHelp" style="display:none">If no install box appears: tap Chrome's <b>⋮ menu</b> (top right) → <b>Install app</b> or <b>Add to Home screen</b> → <b>Install / Add</b>.</p></div>
+<div class="card"><h2>Today's goal</h2><div class="bar"><div id="goalBar"></div></div><p class="small" id="goalText"></p></div>
+</section>
+<section id="tab-play" class="tab">
+<div class="card"><h2>🎮 Play — level path</h2><p class="small">Finish a level to unlock the next. 8 questions, 5 hearts. Correct answers earn XP!</p><div id="path"></div></div>
+<div class="card" id="quizCard" style="display:none"></div>
+</section>
+<section id="tab-lessons" class="tab"><div id="lessons"></div></section>
+<section id="tab-letters" class="tab">
+<div class="card"><h2>Hiragana ひらがな — the Japanese varnmala</h2><p class="small">46 letters, just like Hindi varnmala. Tap any letter to hear it. Tap again to mark it known (green).</p><div class="grid" id="hiragana"></div></div>
+<div class="card"><h2>Katakana カタカナ — for outside words</h2><p class="small">Same sounds, different shapes. Your name Tabish is written in Katakana: タビッシュ (Tabisshu).</p><div class="grid" id="katakana"></div></div>
+<div class="card"><h2>First 10 Kanji 漢字</h2><p class="small">Picture-signs from China. Each sign has a meaning. Learn these later — no hurry.</p><div class="grid" id="kanji"></div></div>
+</section>
+<section id="tab-japan" class="tab">
+<div class="card"><h2>🇯🇵 Your Japan roadmap</h2>
+<ul>
+<li><b>Now:</b> 12th Science + 15 min Japanese daily (this app).</li>
+<li><b>Next:</b> BSc Nursing — Jaipur (RUHS) or Bihar (BCECE). Forms come around March–April 2027.</li>
+<li><b>During BSc (4 years):</b> Japanese N5 → N4 → N3 → N2, step by step.</li>
+<li><b>Route 1 — Kaigo (caregiver):</b> Japanese N4 level + care skills test + care Japanese test → SSW visa → Japan sooner. Salary about ₹90,000–1.3 lakh/month.</li>
+<li><b>Route 2 — Kangoshi (nurse):</b> BSc + Japanese N1 + Japan's national nurse exam (in Japanese). Salary about ₹1.5–2.2 lakh/month.</li>
+</ul>
+<p class="small">Warning: anyone who says "Japan without learning Japanese, pay first" is cheating you. Language is the key.</p></div>
+<div class="card"><h2>Language levels</h2>
+<ul><li><b>N5</b> — basic speaking (3–4 months)</li><li><b>N4</b> — Japan-ready for kaigo (8–12 months)</li><li><b>N3</b> — daily conversation (1.5–2 years)</li><li><b>N2</b> — strong Japanese (2.5–3.5 years)</li><li><b>N1</b> — nurse exam level (3–4 years)</li></ul>
+<p class="small">Speaking Japanese is easy for Hindi speakers — same sounds, sentence ends with the verb, just like Hindi. Writing Kanji is the long part.</p></div>
+</section>
+</main>
+<nav>
+<button data-tab="home" class="active" onclick="showTab('home')"><span class="ic">🏠</span>Home</button>
+<button data-tab="play" onclick="showTab('play')"><span class="ic">🎮</span>Play</button>
+<button data-tab="lessons" onclick="showTab('lessons')"><span class="ic">📚</span>Lessons</button>
+<button data-tab="letters" onclick="showTab('letters')"><span class="ic">あ</span>Letters</button>
+<button data-tab="japan" onclick="showTab('japan')"><span class="ic">🇯🇵</span>Japan</button>
+</nav>
+<script>
+const HIRAGANA=[["あ","a","अ"],["い","i","इ"],["う","u","उ"],["え","e","ए"],["お","o","ओ"],["か","ka","क"],["き","ki","कि"],["く","ku","कु"],["け","ke","के"],["こ","ko","को"],["さ","sa","स"],["し","shi","शि"],["す","su","सु"],["せ","se","से"],["そ","so","सो"],["た","ta","त"],["ち","chi","चि"],["つ","tsu","त्सु"],["て","te","ते"],["と","to","तो"],["な","na","न"],["に","ni","नि"],["ぬ","nu","नु"],["ね","ne","ने"],["の","no","नो"],["は","ha","ह"],["ひ","hi","हि"],["ふ","fu","फु"],["へ","he","हे"],["ほ","ho","हो"],["ま","ma","म"],["み","mi","मि"],["む","mu","मु"],["め","me","मे"],["も","mo","मो"],["や","ya","य"],["ゆ","yu","यु"],["よ","yo","यो"],["ら","ra","र"],["り","ri","रि"],["る","ru","रु"],["れ","re","रे"],["ろ","ro","रो"],["わ","wa","व"],["を","wo","वो"],["ん","n","न्"]];
+const KATAKANA=[["ア","a","अ"],["イ","i","इ"],["ウ","u","उ"],["エ","e","ए"],["オ","o","ओ"],["カ","ka","क"],["キ","ki","कि"],["ク","ku","कु"],["ケ","ke","के"],["コ","ko","को"],["サ","sa","स"],["シ","shi","शि"],["ス","su","सु"],["セ","se","से"],["ソ","so","सो"],["タ","ta","त"],["チ","chi","चि"],["ツ","tsu","त्सु"],["テ","te","ते"],["ト","to","तो"],["ナ","na","न"],["ニ","ni","नि"],["ヌ","nu","नु"],["ネ","ne","ने"],["ノ","no","नो"],["ハ","ha","ह"],["ヒ","hi","हि"],["フ","fu","फु"],["ヘ","he","हे"],["ホ","ho","हो"],["マ","ma","म"],["ミ","mi","मि"],["ム","mu","मु"],["メ","me","मे"],["モ","mo","मो"],["ヤ","ya","य"],["ユ","yu","यु"],["ヨ","yo","यो"],["ラ","ra","र"],["リ","ri","रि"],["ル","ru","रु"],["レ","re","रे"],["ロ","ro","रो"],["ワ","wa","व"],["ヲ","wo","वो"],["ン","n","न्"]];
+const KANJI=[["日","hi / nichi","sun, day"],["月","tsuki / getsu","moon, month"],["山","yama","mountain"],["川","kawa","river"],["水","mizu","water"],["火","hi / ka","fire"],["木","ki","tree"],["人","hito","person"],["大","oo / dai","big"],["小","chii / shou","small"]];
+const LESSONS=[
+{t:"Day 1 — Greetings",p:[["おはようございます","Ohayou gozaimasu","Good morning"],["こんにちは","Konnichiwa","Hello (daytime)"],["こんばんは","Konbanwa","Good evening"],["ありがとうございます","Arigatou gozaimasu","Thank you"],["すみません","Sumimasen","Excuse me / sorry"],["さようなら","Sayounara","Goodbye"],["わたしの なまえは タビッシュです","Watashi no namae wa Tabisshu desu","My name is Tabish"]]},
+{t:"Day 2 — Numbers 1–10 & full introduction",p:[["いち","Ichi","1"],["に","Ni","2"],["さん","San","3"],["よん","Yon","4"],["ご","Go","5"],["ろく","Roku","6"],["なな","Nana","7"],["はち","Hachi","8"],["きゅう","Kyuu","9"],["じゅう","Juu","10"],["インドから きました","Indo kara kimashita","I came from India"],["よろしく おねがいします","Yoroshiku onegaishimasu","Nice to meet you"]]},
+{t:"Day 3 — Hiragana vowels & K row",p:[["あいうえお","A i u e o","the 5 vowels"],["かきくけこ","Ka ki ku ke ko","K row"],["あさ","Asa","morning"],["いぬ","Inu","dog"],["かさ","Kasa","umbrella"]]},
+{t:"Day 4 — Hiragana S & T rows",p:[["さしすせそ","Sa shi su se so","S row"],["たちつてと","Ta chi tsu te to","T row"],["すし","Sushi","sushi"],["ちず","Chizu","map"],["て","Te","hand"]]},
+{t:"Day 5 — Hiragana N & H rows",p:[["なにぬねの","Na ni nu ne no","N row"],["はひふへほ","Ha hi fu he ho","H row"],["はな","Hana","flower"],["ねこ","Neko","cat"],["ほん","Hon","book"]]},
+{t:"Day 6 — Hiragana M, Y, R, W — varnmala complete",p:[["まみむめも","Ma mi mu me mo","M row"],["やゆよ","Ya yu yo","Y row"],["らりるれろ","Ra ri ru re ro","R row"],["わをん","Wa wo n","W row"],["やま","Yama","mountain"],["みず","Mizu","water"]]},
+{t:"Day 7 — Daily useful words",p:[["はい","Hai","yes"],["いいえ","Iie","no"],["おねがいします","Onegaishimasu","please"],["だいじょうぶ","Daijoubu","it's okay / fine"],["わかりました","Wakarimashita","I understood"],["わかりません","Wakarimasen","I don't understand"]]},
+{t:"Day 8 — Talk about yourself",p:[["わたしは がくせいです","Watashi wa gakusei desu","I am a student"],["かんごしに なりたいです","Kangoshi ni naritai desu","I want to become a nurse"],["にほんが すきです","Nihon ga suki desu","I like Japan"],["にほんごを べんきょうしています","Nihongo wo benkyou shite imasu","I am studying Japanese"]]},
+{t:"Day 9 — Food & drink",p:[["ごはん","Gohan","rice / meal"],["みず","Mizu","water"],["おちゃ","Ocha","tea"],["たべます","Tabemasu","eat"],["のみます","Nomimasu","drink"],["おいしい","Oishii","tasty"],["いただきます","Itadakimasu","said before eating"]]},
+{t:"Day 10 — Time & days",p:[["きょう","Kyou","today"],["あした","Ashita","tomorrow"],["きのう","Kinou","yesterday"],["あさ","Asa","morning"],["よる","Yoru","night"],["いま","Ima","now"],["なんじですか","Nanji desu ka","What time is it?"]]},
+{t:"Day 11 — Places & directions",p:[["ここ","Koko","here"],["そこ","Soko","there"],["あそこ","Asoko","over there"],["えき","Eki","station"],["びょういん","Byouin","hospital"],["みぎ","Migi","right"],["ひだり","Hidari","left"]]},
+{t:"Day 12 — Hospital words",p:[["びょういん","Byouin","hospital"],["かんごし","Kangoshi","nurse"],["いしゃ","Isha","doctor"],["くすり","Kusuri","medicine"],["いたい","Itai","it hurts"],["ねつ","Netsu","fever"],["だいじょうぶですか","Daijoubu desu ka","Are you okay?"]]},
+{t:"Day 13 — Katakana, outside words",p:[["タビッシュ","Tabisshu","Tabish (your name)"],["インド","Indo","India"],["コーヒー","Koohii","coffee"],["テレビ","Terebi","TV"],["カメラ","Kamera","camera"]]},
+{t:"Day 14 — First 10 Kanji",p:[["日","Hi","sun, day"],["月","Tsuki","moon, month"],["山","Yama","mountain"],["川","Kawa","river"],["水","Mizu","water"],["火","Hi","fire"],["木","Ki","tree"],["人","Hito","person"],["大","Oo","big"],["小","Chii","small"]]}
+];
+let S=JSON.parse(localStorage.getItem('jseekho')||'{}');
+S.xp=S.xp||0;S.done=S.done||[0];S.known=S.known||[];S.levels=S.levels||[];S.days=S.days||[];
+const today=new Date().toISOString().slice(0,10);
+if(!S.days.includes(today))S.days.push(today);
+function save(){localStorage.setItem('jseekho',JSON.stringify(S));renderStats()}
+function streak(){let n=0,d=new Date();while(S.days.includes(d.toISOString().slice(0,10))){n++;d.setDate(d.getDate()-1)}return n}
+function renderStats(){document.getElementById('xp').textContent=S.xp;document.getElementById('streak').textContent=streak();
+const g=Math.min(100,S.done.length/14*100);document.getElementById('goalBar').style.width=g+'%';
+document.getElementById('goalText').textContent=S.done.length+' of 14 lessons done · '+S.known.length+' of 46 letters known';}
+const hr=new Date().getHours();
+document.getElementById('greet').textContent=(hr<11?'Ohayou gozaimasu':hr<17?'Konnichiwa':'Konbanwa')+', Tabish!';
+function showTab(name){document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));
+document.getElementById('tab-'+name).classList.add('active');
+document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('active',b.dataset.tab===name));window.scrollTo(0,0)}
+function speak(text){try{const u=new SpeechSynthesisUtterance(text);u.lang='ja-JP';u.rate=.85;speechSynthesis.cancel();speechSynthesis.speak(u)}catch(e){}}
+function kanaGrid(id,data,markable){const el=document.getElementById(id);
+data.forEach(([k,r,h])=>{const d=document.createElement('div');d.className='kana'+(markable&&S.known.includes(k)?' known':'');
+d.innerHTML='<span class="k">'+k+'</span><span class="r">'+r+'</span><span class="h">'+h+'</span>';
+d.onclick=()=>{speak(k);if(markable){if(S.known.includes(k))S.known=S.known.filter(x=>x!==k);else{S.known.push(k);S.xp+=2}d.classList.toggle('known');save()}};
+el.appendChild(d)})}
+kanaGrid('hiragana',HIRAGANA,true);kanaGrid('katakana',KATAKANA,false);
+const kg=document.getElementById('kanji');
+KANJI.forEach(([k,r,m])=>{const d=document.createElement('div');d.className='kana';
+d.innerHTML='<span class="k">'+k+'</span><span class="r">'+r+'</span><span class="h">'+m+'</span>';
+d.onclick=()=>speak(k);kg.appendChild(d)});
+const L=document.getElementById('lessons');
+LESSONS.forEach((les,i)=>{const c=document.createElement('div');c.className='card';
+let html='<div class="lesson-head" onclick="this.nextElementSibling.style.display=this.nextElementSibling.style.display===\'none\'?\'block\':\'none\'"><h2>'+les.t+'</h2>'+(S.done.includes(i)?'<span class="done-tag">✓ Done</span>':'')+'</div><div style="display:'+(i===0?'block':'none')+'">';
+les.p.forEach(([jp,r,m])=>{html+='<div class="phrase"><div><div class="jp">'+jp+'</div><div class="romaji">'+r+'</div><div class="meaning">'+m+'</div></div><button class="speak" onclick="speak(\''+jp+'\')">🔊</button></div>'});
+html+='<button class="btn" onclick="markDone('+i+',this)">Mark lesson complete (+10 XP)</button></div>';
+c.innerHTML=html;L.appendChild(c)});
+function markDone(i,btn){if(!S.done.includes(i)){S.done.push(i);S.xp+=10;save();btn.textContent='✓ Completed — well done!'}else btn.textContent='✓ Already completed'}
+const LEVELS=["Greetings","Numbers & introduction","Letters: vowels & K","Letters: S & T","Letters: N & H","Letters: M Y R W","Daily words","About yourself","Food & drink","Time & days","Places","Hospital words","Katakana","Kanji"];
+function renderPath(){const p=document.getElementById('path');p.innerHTML='';
+LEVELS.forEach((name,i)=>{const unlocked=i===0||S.levels.includes(i-1);const done=S.levels.includes(i);
+const row=document.createElement('div');row.className='node';row.style.marginLeft=(i%2?56:0)+'px';
+row.innerHTML='<button class="dot '+(done?'done':unlocked?'':'locked')+'" '+(unlocked?'onclick="startQuiz('+i+')"':'')+'>'+(done?'★':unlocked?'▶':'🔒')+'</button><div><b>Level '+(i+1)+'</b><br><span class="small">'+name+'</span></div>';
+p.appendChild(row)})}
+let quiz=null;
+function shuffle(a){return a.sort(()=>Math.random()-.5)}
+function startQuiz(level){const pool=LESSONS[level].p;const qs=[];
+for(let n=0;n<8;n++){const item=pool[n%pool.length];const others=shuffle(pool.filter(x=>x!==item)).slice(0,3);
+const opts=shuffle([item,...others]);qs.push({item,opts,listen:n%3===2})}
+quiz={level,qs,i:0,hearts:5,score:0};document.getElementById('hearts').textContent=5;showQ()}
+function showQ(){const c=document.getElementById('quizCard');c.style.display='block';
+if(quiz.i>=quiz.qs.length||quiz.hearts<=0){const passed=quiz.hearts>0&&quiz.score>=5;
+if(passed&&!S.levels.includes(quiz.level)){S.levels.push(quiz.level)}
+S.xp+=quiz.score*2;save();renderPath();
+c.innerHTML='<h2>'+(passed?'🎉 Level complete!':'💔 Hearts finished')+'</h2><p>Score: '+quiz.score+' / '+quiz.qs.length+' · +'+(quiz.score*2)+' XP</p><button class="btn" onclick="startQuiz('+quiz.level+')">Play again</button>';
+c.scrollIntoView({behavior:'smooth'});return}
+const q=quiz.qs[quiz.i];
+let html='<p class="small">Question '+(quiz.i+1)+' of '+quiz.qs.length+' · ❤️ '+quiz.hearts+'</p><div class="bar"><div style="width:'+(quiz.i/quiz.qs.length*100)+'%"></div></div>';
+if(q.listen){html+='<h2>🔊 Listen — what does it mean?</h2><button class="btn blue" onclick="speak(\''+q.item[0]+'\')">🔊 Play sound</button>'}
+else html+='<h2>What does this mean?</h2><div class="jp" style="font-size:26px">'+q.item[0]+'</div><div class="romaji">'+q.item[1]+'</div><button class="speak" onclick="speak(\''+q.item[0]+'\')">🔊</button>';
+q.opts.forEach(o=>{html+='<button class="opt" onclick="answer(this,\''+o[2].replace(/'/g,"\\'")+'\')">'+o[2]+'</button>'});
+c.innerHTML=html;c.scrollIntoView({behavior:'smooth'});
+if(q.listen)setTimeout(()=>speak(q.item[0]),300)}
+function answer(btn,choice){const q=quiz.qs[quiz.i];const right=choice===q.item[2];
+document.querySelectorAll('.opt').forEach(b=>{b.disabled=true;if(b.textContent===q.item[2])b.classList.add('right')});
+if(right){quiz.score++}else{btn.classList.add('wrong');quiz.hearts--;document.getElementById('hearts').textContent=quiz.hearts}
+setTimeout(()=>{quiz.i++;showQ()},1100)}
+let deferredPrompt=null;
+window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferredPrompt=e});
+document.getElementById('installBtn').onclick=async()=>{
+if(deferredPrompt){deferredPrompt.prompt();await deferredPrompt.userChoice;deferredPrompt=null}
+else document.getElementById('installHelp').style.display='block'};
+if(window.matchMedia('(display-mode: standalone)').matches)document.getElementById('installCard').style.display='none';
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+renderPath();save();
+</script>
+</body>
+</html>
