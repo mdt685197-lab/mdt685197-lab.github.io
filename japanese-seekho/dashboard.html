@@ -1,0 +1,574 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#e63946">
+<title>Japanese Seekho — Owner Dashboard</title>
+<style>
+  *{box-sizing:border-box}
+  html{-webkit-text-size-adjust:100%}
+  body{margin:0;font-family:system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;background:#fff8f0;color:#222;line-height:1.45}
+  header{position:sticky;top:0;z-index:10;background:#e63946;color:#fff;padding:14px 16px;box-shadow:0 2px 8px rgba(0,0,0,.15)}
+  header .wrap{max-width:960px;margin:0 auto;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+  header h1{font-size:20px;margin:0;flex:1;min-width:180px}
+  header h1 small{display:block;font-size:12px;font-weight:600;opacity:.92}
+  .hbtn{border:2px solid rgba(255,255,255,.85);background:transparent;color:#fff;border-radius:12px;padding:8px 14px;font-size:14px;font-weight:700;cursor:pointer}
+  .hbtn:active{transform:translateY(1px)}
+  main{max-width:960px;margin:0 auto;padding:16px 14px 48px}
+  .card{background:#fff;border:2px solid #f3e2d3;border-radius:18px;padding:16px;box-shadow:0 3px 10px rgba(120,60,20,.06);margin-bottom:14px}
+  h2{font-size:17px;margin:0 0 12px}
+  h3{font-size:15px;margin:18px 0 8px}
+  .notice{background:#fff3d6;border:2px solid #f2c94c;color:#6b5200;border-radius:14px;padding:12px 14px;font-size:14px;margin-bottom:14px}
+  .notice.ok{background:#e8f9d8;border-color:#58cc02;color:#2f6b00}
+  .notice.err{background:#ffe3e6;border-color:#e63946;color:#8f1220}
+  .muted{color:#777;font-size:13px}
+  /* PIN screen */
+  .pin-box{max-width:420px;margin:36px auto 0;text-align:center}
+  .pin-box .lock-emoji{font-size:44px;line-height:1;margin-bottom:8px}
+  .pin-box label{display:block;text-align:left;font-weight:700;font-size:14px;margin:14px 0 6px}
+  .pin-box input{width:100%;padding:14px;border:2px solid #e5d5c3;border-radius:14px;font-size:22px;letter-spacing:6px;text-align:center;background:#fffdf9;color:#222}
+  .pin-box input:focus{outline:none;border-color:#e63946}
+  .btn{display:block;width:100%;padding:14px;border:none;border-radius:14px;background:#58cc02;color:#fff;font-size:16px;font-weight:700;box-shadow:0 4px 0 #46a302;cursor:pointer;margin-top:16px}
+  .btn:active{transform:translateY(2px);box-shadow:0 2px 0 #46a302}
+  .btn.red{background:#e63946;box-shadow:0 4px 0 #b02334}
+  .btn.red:active{box-shadow:0 2px 0 #b02334}
+  .btn:disabled{opacity:.55;cursor:default}
+  .error{display:none;background:#ffe3e6;border:2px solid #e63946;color:#a4132c;border-radius:12px;padding:10px 12px;font-size:14px;font-weight:600;margin-top:14px}
+  .error.show{display:block}
+  /* Overview */
+  .overview{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-bottom:14px}
+  .stat{background:#fff;border:2px solid #f3e2d3;border-radius:18px;padding:16px 14px;text-align:center;box-shadow:0 3px 10px rgba(120,60,20,.06)}
+  .stat .num{font-size:28px;font-weight:800;color:#e63946;line-height:1.15;word-break:break-word}
+  .stat.green .num{color:#46a302}
+  .stat .lbl{font-size:13px;font-weight:700;color:#666;margin-top:4px}
+  /* Users list */
+  .search{width:100%;padding:12px 14px;border:2px solid #e5d5c3;border-radius:14px;font-size:15px;background:#fffdf9;color:#222;margin-bottom:12px}
+  .search:focus{outline:none;border-color:#58cc02}
+  .user{display:block;width:100%;text-align:left;background:#fffdf9;border:2px solid #f3e2d3;border-radius:16px;padding:14px;margin-bottom:10px;cursor:pointer;font:inherit;color:inherit}
+  .user:hover,.user:focus{border-color:#58cc02;outline:none}
+  .user.selected{border-color:#e63946;background:#fff5f5}
+  .user .top{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+  .avatar{width:42px;height:42px;border-radius:50%;background:#e63946;color:#fff;font-weight:800;font-size:18px;display:flex;align-items:center;justify-content:center;flex:none}
+  .user .name{font-size:17px;font-weight:800;flex:1;min-width:120px;word-break:break-word}
+  .badge{background:#d7ffb8;color:#2f6b00;border-radius:999px;padding:3px 10px;font-size:12px;font-weight:800;white-space:nowrap}
+  .badge.today{background:#58cc02;color:#fff}
+  .uid{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:11px;color:#999;word-break:break-all;margin-top:2px}
+  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px 14px;margin-top:12px}
+  .grid .cell{font-size:14px}
+  .grid .k{display:block;font-size:11px;font-weight:800;letter-spacing:.4px;text-transform:uppercase;color:#999}
+  .grid .v{font-weight:700}
+  /* Detail */
+  .answers{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px}
+  .answer{background:#fff8f0;border:2px solid #f3e2d3;border-radius:14px;padding:12px}
+  .answer .k{display:block;font-size:11px;font-weight:800;letter-spacing:.4px;text-transform:uppercase;color:#e63946;margin-bottom:4px}
+  .answer .v{font-size:15px;font-weight:600;word-break:break-word;white-space:pre-wrap}
+  .bar-row{margin:12px 0}
+  .bar-row .bar-lbl{display:flex;justify-content:space-between;font-size:14px;font-weight:700;margin-bottom:5px}
+  .bar{height:16px;background:#f0e2d2;border-radius:999px;overflow:hidden}
+  .bar>div{height:100%;background:#58cc02;border-radius:999px;width:0;transition:width .4s ease}
+  .bar.red>div{background:#e63946}
+  .empty{text-align:center;padding:28px 18px}
+  .empty .big{font-size:44px;line-height:1;margin-bottom:10px}
+  .empty p{color:#555;font-size:15px;max-width:520px;margin:8px auto}
+  footer{max-width:960px;margin:0 auto;padding:0 14px 32px;color:#999;font-size:12px;text-align:center}
+  [hidden]{display:none !important}
+  @media (max-width:480px){
+    .overview{grid-template-columns:1fr 1fr}
+    .stat .num{font-size:23px}
+    header h1{font-size:18px}
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="wrap">
+    <h1>Japanese Seekho <small>Owner Dashboard &middot; for Tabish</small></h1>
+    <button class="hbtn" id="refreshBtn" type="button" hidden>Refresh</button>
+    <button class="hbtn" id="lockBtn" type="button" hidden>Lock</button>
+  </div>
+</header>
+
+<main>
+  <!-- PIN gate: nothing from the dashboard is shown or rendered before unlock -->
+  <section id="pinScreen" class="card pin-box" aria-live="polite">
+    <div class="lock-emoji" aria-hidden="true">&#128274;</div>
+    <h2 id="pinTitle">Owner PIN</h2>
+    <p class="muted" id="pinIntro">Enter your owner PIN to see the dashboard.</p>
+
+    <form id="pinForm" autocomplete="off">
+      <label for="pinInput" id="pinLabel">PIN</label>
+      <input id="pinInput" type="password" inputmode="numeric" pattern="[0-9]*"
+             maxlength="8" autocomplete="off" placeholder="&bull;&bull;&bull;&bull;" required>
+      <div id="confirmWrap" hidden>
+        <label for="pinConfirm">Confirm PIN</label>
+        <input id="pinConfirm" type="password" inputmode="numeric" pattern="[0-9]*"
+               maxlength="8" autocomplete="off" placeholder="&bull;&bull;&bull;&bull;">
+      </div>
+      <div class="error" id="pinError" role="alert"></div>
+      <button class="btn" id="pinSubmit" type="submit">Unlock</button>
+    </form>
+
+    <p class="muted" style="margin-top:16px">
+      This PIN protects the dashboard view on this device only. Real protection
+      for user data from other phones comes with a backend login.
+    </p>
+    <p class="muted" id="pinForgot" hidden>
+      Forgot your PIN? It cannot be recovered. Clearing this site's browser
+      data removes the PIN — but it also removes app data stored on this device.
+    </p>
+  </section>
+
+  <!-- Dashboard (rendered only after PIN unlock) -->
+  <section id="dashboard" hidden>
+    <div class="notice" id="dataNotice"></div>
+
+    <div class="overview" id="overview"></div>
+
+    <div class="card">
+      <h2>Users</h2>
+      <input class="search" id="searchInput" type="search" placeholder="Search by name or ID&hellip;" aria-label="Search users by name or ID">
+      <div id="usersList"></div>
+      <div id="emptyState" class="empty" hidden>
+        <div class="big" aria-hidden="true">&#127891;</div>
+        <h2>No users yet on this device</h2>
+        <p>When someone creates their ID in the Japanese Seekho app
+           <strong>on this device</strong>, their progress will appear here.</p>
+        <p>Users on other phones will not show up here until a free database
+           backend is connected — this page cannot see inside other phones.</p>
+      </div>
+      <p class="muted" id="noMatch" hidden>No users match your search.</p>
+    </div>
+
+    <div class="card" id="detailCard" hidden>
+      <h2 id="detailTitle">User details</h2>
+      <div id="detailBody"></div>
+      <button class="btn red" id="closeDetailBtn" type="button">Close details</button>
+    </div>
+  </section>
+</main>
+
+<footer>Japanese Seekho &middot; Owner Dashboard</footer>
+
+<script src="course.js"></script>
+<script>
+'use strict';
+
+/* ------------------------------------------------------------------ *
+ * Backend placeholder.
+ * Leave url empty to show data from this device only.
+ * To see users from other phones, set url to your free database
+ * backend endpoint. It must return (GET) a JSON array of profiles
+ * in the same shape the app stores locally:
+ *   [{id, name, createdAt, lastActive, totalSeconds, xp, level,
+ *     lessonsDone, writeChecks, writeAvg, writeBest, streak,
+ *     answers:{interest, country, dream, why}}]
+ * If anonKey is set, it is sent as: Authorization: Bearer <anonKey>
+ * ------------------------------------------------------------------ */
+var BACKEND = { url: '', anonKey: '' };
+
+var PROFILES_KEY = 'jseekho_profiles_v2';
+var PIN_HASH_KEY = 'jseekho_owner_pin_hash';
+var TOTAL_LESSONS = (typeof COURSE_UNITS!=='undefined')?COURSE_UNITS.reduce(function(a,u){return a+u.lessons.length},0):14;
+
+var profiles = [];
+var selectedId = null;
+var unlocked = false;
+
+/* ---------------- helpers ---------------- */
+
+function $(id) { return document.getElementById(id); }
+
+function esc(v) {
+  return String(v == null ? '' : v)
+    .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+}
+
+function num(v) {
+  var n = Number(v);
+  return isFinite(n) ? n : 0;
+}
+
+function fmtDuration(totalSeconds) {
+  var s = Math.max(0, Math.round(num(totalSeconds)));
+  if (s < 60) return s + ' sec';
+  var m = Math.floor(s / 60);
+  if (m < 60) return m + ' min';
+  var h = Math.floor(m / 60);
+  var rm = m % 60;
+  return rm ? h + ' hr ' + rm + ' min' : h + ' hr';
+}
+
+function fmtDate(iso) {
+  if (!iso) return '—';
+  var d = new Date(iso);
+  if (isNaN(d.getTime())) return '—';
+  return d.toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: 'numeric' });
+}
+
+function fmtDateTime(iso) {
+  if (!iso) return '—';
+  var d = new Date(iso);
+  if (isNaN(d.getTime())) return '—';
+  return fmtDate(iso) + ', ' +
+    d.toLocaleTimeString(undefined, { hour: 'numeric', minute: '2-digit' });
+}
+
+function isToday(iso) {
+  if (!iso) return false;
+  var d = new Date(iso), now = new Date();
+  return d.getFullYear() === now.getFullYear() &&
+         d.getMonth() === now.getMonth() &&
+         d.getDate() === now.getDate();
+}
+
+function lastActiveLabel(iso) {
+  if (!iso || isNaN(new Date(iso).getTime())) return '—';
+  if (isToday(iso)) return 'Today';
+  var startOfDay = function (d) { return new Date(d.getFullYear(), d.getMonth(), d.getDate()); };
+  var days = Math.round((startOfDay(new Date()) - startOfDay(new Date(iso))) / 86400000);
+  if (days === 1) return 'Yesterday';
+  if (days > 1 && days < 30) return days + ' days ago';
+  return fmtDate(iso);
+}
+
+function pct(v) {
+  return Math.max(0, Math.min(100, Math.round(num(v))));
+}
+
+/* ---------------- owner PIN ---------------- */
+
+function pinIsSet() {
+  try { return !!localStorage.getItem(PIN_HASH_KEY); } catch (e) { return false; }
+}
+
+function sha256Hex(text) {
+  if (!window.crypto || !crypto.subtle || !window.TextEncoder) {
+    return Promise.reject(new Error('secure-context'));
+  }
+  return crypto.subtle.digest('SHA-256', new TextEncoder().encode(text)).then(function (buf) {
+    return Array.prototype.map.call(new Uint8Array(buf), function (b) {
+      return ('0' + b.toString(16)).slice(-2);
+    }).join('');
+  });
+}
+
+function showPinError(msg) {
+  var el = $('pinError');
+  el.textContent = msg;
+  el.classList.add('show');
+}
+
+function clearPinError() {
+  $('pinError').classList.remove('show');
+  $('pinError').textContent = '';
+}
+
+function renderPinScreen() {
+  var isSet = pinIsSet();
+  $('pinTitle').textContent = isSet ? 'Owner PIN' : 'Set your owner PIN';
+  $('pinIntro').textContent = isSet
+    ? 'Enter your owner PIN to see the dashboard.'
+    : 'First visit: choose a 4–8 digit PIN. Only its secure hash is stored on this device — never the PIN itself.';
+  $('pinLabel').textContent = isSet ? 'PIN' : 'New PIN (4–8 digits)';
+  $('confirmWrap').hidden = isSet;
+  $('pinSubmit').textContent = isSet ? 'Unlock' : 'Set PIN and open dashboard';
+  $('pinForgot').hidden = !isSet;
+  $('pinInput').value = '';
+  $('pinConfirm').value = '';
+  clearPinError();
+}
+
+function handlePinSubmit(ev) {
+  ev.preventDefault();
+  clearPinError();
+  var pin = $('pinInput').value.trim();
+  if (!/^\d{4,8}$/.test(pin)) {
+    showPinError('PIN must be 4 to 8 digits (numbers only).');
+    return;
+  }
+  var btn = $('pinSubmit');
+  btn.disabled = true;
+
+  var finish = function () { btn.disabled = false; };
+  var fail = function (msg) { finish(); showPinError(msg); };
+
+  sha256Hex(pin).then(function (hash) {
+    if (!pinIsSet()) {
+      if ($('pinConfirm').value.trim() !== pin) {
+        fail('The two PINs do not match. Please type the same PIN again.');
+        return;
+      }
+      try {
+        localStorage.setItem(PIN_HASH_KEY, hash);
+      } catch (e) {
+        fail('Could not save the PIN on this device. Browser storage may be blocked.');
+        return;
+      }
+      finish();
+      unlock();
+    } else if (hash === localStorage.getItem(PIN_HASH_KEY)) {
+      finish();
+      unlock();
+    } else {
+      $('pinInput').value = '';
+      fail('Wrong PIN. Please try again.');
+      $('pinInput').focus();
+    }
+  }).catch(function () {
+    fail('PIN protection needs a secure (https) connection in this browser. Please open this page over https.');
+  });
+}
+
+function unlock() {
+  unlocked = true;
+  $('pinScreen').hidden = true;
+  $('dashboard').hidden = false;
+  $('lockBtn').hidden = false;
+  $('refreshBtn').hidden = false;
+  loadData();
+}
+
+function lock() {
+  unlocked = false;
+  profiles = [];
+  selectedId = null;
+  $('dashboard').hidden = true;
+  $('lockBtn').hidden = true;
+  $('refreshBtn').hidden = true;
+  $('overview').innerHTML = '';
+  $('usersList').innerHTML = '';
+  $('detailCard').hidden = true;
+  $('detailBody').innerHTML = '';
+  $('pinScreen').hidden = false;
+  renderPinScreen();
+  $('pinInput').focus();
+}
+
+/* ---------------- data loading ---------------- */
+
+function readLocalProfiles() {
+  try {
+    var raw = localStorage.getItem(PROFILES_KEY);
+    var parsed = raw ? JSON.parse(raw) : [];
+    return Array.isArray(parsed) ? parsed : [];
+  } catch (e) {
+    return [];
+  }
+}
+
+function setNotice(text, kind) {
+  var el = $('dataNotice');
+  el.textContent = text;
+  el.className = 'notice' + (kind ? ' ' + kind : '');
+}
+
+var LOCAL_NOTICE = 'Showing data from this device only. To see users from other phones, connect a free database backend.';
+
+function loadData() {
+  if (!unlocked) return;
+  if (!BACKEND.url) {
+    profiles = readLocalProfiles();
+    setNotice(LOCAL_NOTICE, '');
+    render();
+    return;
+  }
+  setNotice('Loading users from the connected backend…', '');
+  var headers = {};
+  if (BACKEND.anonKey) headers['Authorization'] = 'Bearer ' + BACKEND.anonKey;
+  fetch(BACKEND.url, { method: 'GET', headers: headers })
+    .then(function (res) {
+      if (!res.ok) throw new Error('HTTP ' + res.status);
+      return res.json();
+    })
+    .then(function (data) {
+      if (!Array.isArray(data)) throw new Error('Unexpected response shape');
+      profiles = data;
+      setNotice('Connected to backend — showing users from all devices that sync to it.', 'ok');
+      render();
+    })
+    .catch(function () {
+      profiles = readLocalProfiles();
+      setNotice('Could not reach the backend, so this is local data instead. ' + LOCAL_NOTICE, 'err');
+      render();
+    });
+}
+
+/* ---------------- rendering ---------------- */
+
+function sortedProfiles() {
+  return profiles.slice().sort(function (a, b) {
+    return new Date(b.lastActive || 0) - new Date(a.lastActive || 0);
+  });
+}
+
+function renderOverview() {
+  var total = profiles.length;
+  var activeToday = profiles.filter(function (p) { return isToday(p.lastActive); }).length;
+  var totalSeconds = profiles.reduce(function (sum, p) { return sum + num(p.totalSeconds); }, 0);
+  var avgLevel = total
+    ? (profiles.reduce(function (sum, p) { return sum + num(p.level); }, 0) / total)
+    : 0;
+  var writers = profiles.filter(function (p) { return num(p.writeChecks) > 0; });
+  var avgWrite = writers.length
+    ? Math.round(writers.reduce(function (sum, p) { return sum + num(p.writeAvg); }, 0) / writers.length)
+    : null;
+
+  var cards = [
+    { num: String(total), lbl: 'Total users', green: false },
+    { num: String(activeToday), lbl: 'Active today', green: true },
+    { num: fmtDuration(totalSeconds), lbl: 'Total learning time', green: false },
+    { num: total ? avgLevel.toFixed(1) : '—', lbl: 'Average level', green: true },
+    { num: avgWrite === null ? '—' : avgWrite + '%', lbl: 'Average writing score', green: false }
+  ];
+  $('overview').innerHTML = cards.map(function (c) {
+    return '<div class="stat' + (c.green ? ' green' : '') + '">' +
+      '<div class="num">' + esc(c.num) + '</div>' +
+      '<div class="lbl">' + esc(c.lbl) + '</div></div>';
+  }).join('');
+}
+
+function cell(k, v) {
+  return '<div class="cell"><span class="k">' + esc(k) + '</span>' +
+    '<span class="v">' + esc(v) + '</span></div>';
+}
+
+function renderUsers() {
+  var q = $('searchInput').value.trim().toLowerCase();
+  var list = sortedProfiles().filter(function (p) {
+    if (!q) return true;
+    return String(p.name || '').toLowerCase().indexOf(q) !== -1 ||
+           String(p.id || '').toLowerCase().indexOf(q) !== -1;
+  });
+
+  $('emptyState').hidden = profiles.length !== 0;
+  $('noMatch').hidden = !(profiles.length > 0 && list.length === 0);
+  $('searchInput').hidden = profiles.length === 0;
+
+  $('usersList').innerHTML = list.map(function (p) {
+    var name = p.name || 'Unnamed user';
+    var initial = String(name).trim().charAt(0).toUpperCase() || '?';
+    var today = isToday(p.lastActive);
+    return '<button type="button" class="user' + (p.id === selectedId ? ' selected' : '') +
+      '" data-user-id="' + esc(p.id) + '">' +
+      '<span class="top">' +
+        '<span class="avatar" aria-hidden="true">' + esc(initial) + '</span>' +
+        '<span class="name">' + esc(name) + '</span>' +
+        '<span class="badge' + (today ? ' today' : '') + '">' +
+          (today ? 'Active today' : 'Level ' + esc(num(p.level))) + '</span>' +
+      '</span>' +
+      '<span class="uid">ID: ' + esc(p.id || '—') + '</span>' +
+      '<span class="grid">' +
+        cell('Joined', fmtDate(p.createdAt)) +
+        cell('Last active', lastActiveLabel(p.lastActive)) +
+        cell('Time spent', fmtDuration(p.totalSeconds)) +
+        cell('Level / XP', 'Level ' + num(p.level) + ' · ' + num(p.xp) + ' XP') +
+        cell('Lessons done', String(num(p.lessonsDone))) +
+        cell('Writing avg / best',
+             num(p.writeChecks) > 0
+               ? pct(p.writeAvg) + '% / ' + pct(p.writeBest) + '%'
+               : 'No checks yet') +
+      '</span>' +
+    '</button>';
+  }).join('');
+
+  Array.prototype.forEach.call($('usersList').querySelectorAll('[data-user-id]'), function (el) {
+    el.addEventListener('click', function () { showDetail(el.getAttribute('data-user-id')); });
+  });
+}
+
+function bar(label, percent, valueText, red) {
+  return '<div class="bar-row">' +
+    '<div class="bar-lbl"><span>' + esc(label) + '</span><span>' + esc(valueText) + '</span></div>' +
+    '<div class="bar' + (red ? ' red' : '') + '"><div style="width:' + pct(percent) + '%"></div></div>' +
+  '</div>';
+}
+
+function answerBox(label, value) {
+  var v = value == null || String(value).trim() === '' ? 'Not answered' : String(value);
+  return '<div class="answer"><span class="k">' + esc(label) + '</span>' +
+    '<span class="v">' + esc(v) + '</span></div>';
+}
+
+function showDetail(id) {
+  var p = null;
+  for (var i = 0; i < profiles.length; i++) {
+    if (String(profiles[i].id) === String(id)) { p = profiles[i]; break; }
+  }
+  if (!p) return;
+  selectedId = p.id;
+  var a = p.answers || {};
+  var lessons = num(p.lessonsDone);
+
+  $('detailTitle').textContent = (p.name || 'Unnamed user') + ' — details';
+  $('detailBody').innerHTML =
+    '<p class="uid">ID: ' + esc(p.id || '—') + '</p>' +
+
+    '<h3>Their answers</h3>' +
+    '<div class="answers">' +
+      answerBox('Interest', a.interest) +
+      answerBox('Favourite country', a.country) +
+      answerBox('Dream', a.dream) +
+      answerBox('Why Japanese?', a.why) +
+    '</div>' +
+
+    '<h3>Progress</h3>' +
+    bar('Lessons done (of ' + TOTAL_LESSONS + '-lesson course)',
+        TOTAL_LESSONS ? (lessons / TOTAL_LESSONS) * 100 : 0,
+        lessons + ' / ' + TOTAL_LESSONS, false) +
+    bar('Writing average', p.writeAvg,
+        num(p.writeChecks) > 0 ? pct(p.writeAvg) + '%' : 'No checks yet', false) +
+    bar('Writing best', p.writeBest,
+        num(p.writeChecks) > 0 ? pct(p.writeBest) + '%' : 'No checks yet', true) +
+
+    '<h3>Stats</h3>' +
+    '<div class="grid">' +
+      cell('Joined', fmtDateTime(p.createdAt)) +
+      cell('Last active', fmtDateTime(p.lastActive)) +
+      cell('Time spent', fmtDuration(p.totalSeconds)) +
+      cell('Level', String(num(p.level))) +
+      cell('XP', String(num(p.xp))) +
+      cell('Lessons done', String(lessons)) +
+      cell('Day streak', num(p.streak) + (num(p.streak) === 1 ? ' day' : ' days')) +
+      cell('Writing checks', String(num(p.writeChecks))) +
+      cell('Writing average', num(p.writeChecks) > 0 ? pct(p.writeAvg) + '%' : '—') +
+      cell('Writing best', num(p.writeChecks) > 0 ? pct(p.writeBest) + '%' : '—') +
+    '</div>';
+
+  $('detailCard').hidden = false;
+  renderUsers();
+  $('detailCard').scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+
+function render() {
+  renderOverview();
+  renderUsers();
+  if (selectedId !== null) {
+    var stillThere = profiles.some(function (p) { return String(p.id) === String(selectedId); });
+    if (!stillThere) {
+      selectedId = null;
+      $('detailCard').hidden = true;
+      $('detailBody').innerHTML = '';
+    }
+  }
+}
+
+/* ---------------- wiring ---------------- */
+
+$('pinForm').addEventListener('submit', handlePinSubmit);
+$('lockBtn').addEventListener('click', lock);
+$('refreshBtn').addEventListener('click', loadData);
+$('searchInput').addEventListener('input', renderUsers);
+$('closeDetailBtn').addEventListener('click', function () {
+  selectedId = null;
+  $('detailCard').hidden = true;
+  $('detailBody').innerHTML = '';
+  renderUsers();
+});
+
+renderPinScreen();
+</script>
+</body>
+</html>

@@ -275,22 +275,27 @@ function strokesFor(text){
 }
 function renderWriteCats(){const el=document.getElementById('writeCats');el.innerHTML='';
 WRITE_CATS.forEach(c=>{const b=document.createElement('button');b.className='chip'+(c===writeCat?' active':'');b.textContent=c.label;
-b.onclick=()=>{writeCat=c;writeItem=c.items[0];renderWriteCats();renderWritePick();selectWrite(writeItem)};el.appendChild(b)})}
+b.onclick=()=>{writeCat=c;writeItem=c.items[0];renderWriteCats();renderWritePick();selectWrite(writeItem,false)};el.appendChild(b)})}
 function renderWritePick(){const el=document.getElementById('writePick');el.innerHTML='';
 writeCat.items.forEach(item=>{const d=document.createElement('div');d.className='pick'+(item===writeItem?' sel':'');
 d.innerHTML='<span class="k">'+item[0]+'</span><span class="r">'+item[1]+'</span>';
-d.onclick=()=>{writeItem=item;renderWritePick();selectWrite(item)};el.appendChild(d)})}
-function selectWrite(item){
+d.onclick=()=>{writeItem=item;renderWritePick();selectWrite(item,true)};el.appendChild(d)})}
+function openWritePage(){const pg=document.getElementById('writePage');if(pg)pg.classList.add('open');
+setTimeout(()=>{sizeCanvas();playStrokes()},60)}
+function closeWritePage(){const pg=document.getElementById('writePage');if(pg)pg.classList.remove('open');clearAnim()}
+document.getElementById('writeBack').onclick=closeWritePage;
+function selectWrite(item,open){
   document.getElementById('writeChar').textContent=item[0];
   document.getElementById('writeRomaji').textContent=item[1];
   document.getElementById('writeMeaning').textContent=
     writeCat.id==='kanji' ? 'Meaning: '+item[2] :
     writeCat.id==='words' ? 'Meaning: '+item[2] :
-    'Hindi awaaz: '+item[2];
+    'Hindi sound: '+item[2];
   document.getElementById('writeSpeak').innerHTML=speakBtn(item[0],item[1].split(' / ')[0].replace(/\(.*\)/,''));
   resetCheck();
+  if(open)openWritePage();
   const n=strokesFor(item[0]).length;
-  document.getElementById('strokeCount').textContent=n+' strokes — line by line dekho';
+  document.getElementById('strokeCount').textContent=n+' strokes — watch line by line';
   playStrokes();
 }
 function buildStrokeSvg(){
@@ -378,8 +383,8 @@ colorRow.appendChild(b)});
 document.getElementById('clearBtn').onclick=()=>{undoStack.push(canvas.toDataURL());ctx.clearRect(0,0,canvas.width,canvas.height);resetCheck()};
 document.getElementById('undoBtn').onclick=()=>{const prev=undoStack.pop();if(!prev)return;const r=canvas.getBoundingClientRect();
 const img=new Image();img.onload=()=>{ctx.save();ctx.setTransform(1,0,0,1,0,0);ctx.clearRect(0,0,canvas.width,canvas.height);ctx.restore();ctx.drawImage(img,0,0,r.width,r.height)};img.src=prev;resetCheck()};
-document.querySelector('nav button[data-tab="write"]').addEventListener('click',()=>{setTimeout(()=>{sizeCanvas();playStrokes()},60)});
-window.addEventListener('resize',()=>{if(document.getElementById('tab-write').classList.contains('active'))sizeCanvas()});
+document.querySelector('nav button[data-tab="write"]').addEventListener('click',()=>{closeWritePage()});
+window.addEventListener('resize',()=>{if(document.getElementById('writePage').classList.contains('open'))sizeCanvas()});
 
 /* ---------- Check: shape matching with percentage ---------- */
 function resetCheck(){
@@ -428,32 +433,51 @@ function distField(m,N){
   return d;
 }
 function shapeScore(user,target){
-  /* Chamfer distance: thoda bahut alag chalega, bilkul alag shape wrong.
-     Tested: rounded square vs square 93, circle vs square 60. */
+  /* Human-friendly scoring: real handwriting is never perfect — even native
+     writers wobble, tilt and change sizes. So we forgive small shifts:
+     a stroke counts as matching if it lands within a few pixels of the
+     target (tolerance F1), blended with overall shape distance.
+     A slightly wobbly letter scores high; a completely different shape
+     (circle instead of square) still scores low. */
   const N=72,dt=distField(target,N),du=distField(user,N);
-  let su=0,cu=0,st=0,ct=0;
+  const TOL=2.4;
+  let su=0,cu=0,st=0,ct=0,hitU=0,hitT=0;
   for(let i=0;i<N*N;i++){
-    if(user[i]){su+=dt[i];cu++}
-    if(target[i]){st+=du[i];ct++}
+    if(user[i]){su+=dt[i];cu++;if(dt[i]<=TOL)hitU++}
+    if(target[i]){st+=du[i];ct++;if(du[i]<=TOL)hitT++}
   }
   if(!cu||!ct)return 0;
+  const precision=hitU/cu,recall=hitT/ct;
+  const f1=(precision+recall)?2*precision*recall/(precision+recall):0;
   const avg=(su/cu+st/ct)/2;
-  return Math.round(100*Math.exp(-avg/4.5));
+  const distScore=Math.exp(-avg/5.5);
+  /* Ink amount sanity: far too little or far too much ink lowers score gently */
+  const ratio=Math.min(cu,ct)/Math.max(cu,ct);
+  const inkScore=0.55+0.45*ratio;
+  let pct=Math.round(100*(0.62*f1+0.38*distScore)*inkScore);
+  /* Encouragement curve: lift mid scores a little, never punish wobble */
+  if(pct>=38&&pct<92)pct=Math.min(96,Math.round(pct+(pct-38)*0.08));
+  return Math.max(0,Math.min(98,pct));
 }
 document.getElementById('checkBtn').onclick=()=>{
   const wrap=document.getElementById('canvasWrap');
   const res=document.getElementById('checkResult'),txt=document.getElementById('checkText'),bar=document.getElementById('checkBar');
   const user=maskFromCanvas(canvas);
-  if(!user){res.className='check-result bad';txt.textContent='Pehle board par letter likho, phir Check dabao.';
+  if(!user){res.className='check-result bad';txt.textContent='Write the letter on the board first, then press Check.';
     bar.style.width='0';wrap.classList.remove('good');wrap.classList.add('bad');return}
   const pct=shapeScore(user,targetMask());
-  const good=pct>=65;
+  const good=pct>=62;
   wrap.classList.toggle('good',good);wrap.classList.toggle('bad',!good);
   res.className='check-result '+(good?'good':'bad');
-  txt.textContent=(good?'✅ Bahut badhiya! ':'❌ Thoda alag hai. ')+pct+'% correct — '+
-    (good?'ye letter sahi likha hai.':'upar pattern dobara dekho aur phir try karo.');
+  const msg=pct>=85?'Excellent! Beautiful writing.':
+    pct>=70?'Great job! That looks right.':
+    pct>=62?'Good! Close enough — real handwriting is never perfect.':
+    pct>=45?'Almost there! Watch the pattern once more and try again.':
+    'That shape is quite different. Watch the strokes slowly, then try again.';
+  txt.textContent=(good?'✅ ':'💪 ')+pct+'% correct — '+msg;
+  if(typeof window.recordWriteCheck==='function')window.recordWriteCheck(pct);
   bar.style.background=good?'#58cc02':'#e63946';bar.style.width=pct+'%';
   if(good&&typeof tone==='function')tone([784,988,1175],.16);
 };
 
-renderWriteCats();renderWritePick();selectWrite(writeItem);
+renderWriteCats();renderWritePick();selectWrite(writeItem,false);
