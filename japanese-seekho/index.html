@@ -163,7 +163,9 @@ input[type=range]{flex:1;min-width:90px}
 <div class="card" id="profileCard"></div>
 <div class="card" id="installCard"><h2>📲 Install this app</h2>
 <p class="small">Tap Install, and this app will sit on your home screen like a proper app.</p>
-<button class="btn red" id="installBtn">Install app</button>
+<button class="btn red" id="installBtn" style="font-size:20px;padding:18px">📲 Install app — one tap</button>
+<button class="btn blue" id="shareBtn">🔗 Share this app with friends</button>
+<p class="small" id="shareStatus"></p>
 <p class="small" id="installHelp" style="display:none">If no install box appears: tap Chrome's <b>⋮ menu</b> (top right) → <b>Install app</b> or <b>Add to Home screen</b> → <b>Install / Add</b>.</p></div>
 <div class="card"><h2>Today's goal</h2><div class="bar"><div id="goalBar"></div></div><p class="small" id="goalText"></p></div>
 </section>
@@ -384,7 +386,21 @@ try{p.prompt();const choice=await p.userChoice;return choice.outcome}catch(e){re
 document.getElementById('installBtn').onclick=async()=>{
 const outcome=await window.promptInstallApp();
 if(outcome==='unavailable')document.getElementById('installHelp').style.display='block'};
-if(window.matchMedia('(display-mode: standalone)').matches)document.getElementById('installCard').style.display='none';
+
+/* One-tap share: WhatsApp etc. via Web Share API, else copy the link */
+window.shareApp=async function(statusEl){
+const url='https://mdt685197-lab.github.io/japanese-seekho/';
+const data={title:'Japanese Seekho',text:'Learn Japanese with me on Japanese Seekho — tap the link, install the app, and start learning!',url:url};
+try{
+if(navigator.share){await navigator.share(data);return'shared'}
+throw new Error('no-share');
+}catch(e){
+if(e&&e.name==='AbortError')return'cancelled';
+try{await navigator.clipboard.writeText(url);if(statusEl)statusEl.textContent='✅ Link copied! Paste it anywhere to share.';return'copied'}
+catch(e2){if(statusEl)statusEl.textContent='Copy this link: '+url;return'link'}
+}};
+document.getElementById('shareBtn').onclick=()=>window.shareApp(document.getElementById('shareStatus'));
+if(window.matchMedia('(display-mode: standalone)').matches){document.getElementById('installBtn').style.display='none';document.getElementById('installHelp').style.display='none'}
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
 renderPath();save();
 </script>

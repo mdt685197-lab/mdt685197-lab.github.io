@@ -112,7 +112,7 @@ function renderStep(){
     '<p class="small">First install the app on your home screen. After installing, you will create your ID and start learning — just like a proper app.</p>'+
     (installDone
       ?'<p class="install-status">✅ Installed! Now create your ID.</p>'
-      :'<button class="btn red" id="obInstall">Install app</button>'+
+      :'<button class="btn red" id="obInstall" style="font-size:20px;padding:18px">📲 Install app — one tap</button>'+
        '<div class="install-steps"><b>If no install box appears, install it manually:</b><ol>'+
        '<li>Tap Chrome\'s <b>⋮ menu</b> (top right corner)</li>'+
        '<li>Tap <b>Install app</b> or <b>Add to Home screen</b></li>'+
@@ -121,7 +121,9 @@ function renderStep(){
        '<p class="small">On iPhone: tap <b>Share</b> → <b>Add to Home Screen</b>. If the Install option is missing, open this link in Chrome first.</p></div>'+
        '<p class="install-status" id="obInstallStatus"></p>')+
     '<button class="btn'+(installDone?'':' ghost')+'" id="obInstalled">'+
-      (installDone?'Continue — create my ID →':'I have installed it — continue →')+'</button>';
+      (installDone?'Continue — create my ID →':'I have installed it — continue →')+'</button>'+
+    '<button class="btn blue" id="obShare">🔗 Share this app with friends</button>'+
+    '<p class="small" id="obShareStatus"></p>';
     var installBtn=document.getElementById('obInstall');
     if(installBtn)installBtn.onclick=function(){
       var status=document.getElementById('obInstallStatus');
@@ -137,6 +139,10 @@ function renderStep(){
           if(status)status.textContent='Please use the manual steps above: ⋮ menu → Install app → Install.';
         }
       });
+    };
+    var shareBtn=document.getElementById('obShare');
+    if(shareBtn)shareBtn.onclick=function(){
+      if(typeof window.shareApp==='function')window.shareApp(document.getElementById('obShareStatus'));
     };
     document.getElementById('obInstalled').onclick=function(){
       installGatePassed=true;step=0;renderStep();
