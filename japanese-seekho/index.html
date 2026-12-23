@@ -10,8 +10,14 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="Japanese Seekho">
 <link rel="manifest" href="manifest.json">
-<link rel="icon" href="icon.svg" type="image/svg+xml">
-<link rel="apple-touch-icon" href="icon.svg">
+<script>
+window.deferredInstallPrompt=null;
+window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();window.deferredInstallPrompt=e;window.dispatchEvent(new Event('jseekho-install-ready'))});
+window.addEventListener('appinstalled',function(){window.deferredInstallPrompt=null;window.dispatchEvent(new Event('jseekho-installed'))});
+</script>
+
+<link rel="icon" href="icon-192.svg" type="image/svg+xml" sizes="192x192">
+<link rel="apple-touch-icon" href="icon-192.svg">
 <style>
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 body{margin:0;font-family:system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;background:#fff8f0;color:#222;padding-bottom:76px}
@@ -367,15 +373,13 @@ if(right){quiz.score++;tone([880,1318],.22,'sine',.2)}else{btn.classList.add('wr
 // Sahi shabd ki awaaz dobara sunao taaki kaan mein baith jaye
 setTimeout(()=>speak(q.item[0],q.item[1],document.querySelector('#quizCard .speak')),450);
 setTimeout(()=>{quiz.i++;showQ()},1900)}
-let deferredPrompt=null;
-window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferredPrompt=e;
-window.dispatchEvent(new Event('jseekho-install-ready'))});
-window.addEventListener('appinstalled',()=>{deferredPrompt=null;
-window.dispatchEvent(new Event('jseekho-installed'))});
+let deferredPrompt=window.deferredInstallPrompt||null;
+window.addEventListener('jseekho-install-ready',()=>{deferredPrompt=window.deferredInstallPrompt});
+window.addEventListener('jseekho-installed',()=>{deferredPrompt=null});
 /* Shared with app.js: resolves 'accepted' | 'dismissed' | 'unavailable' */
 window.promptInstallApp=async function(){
 if(!deferredPrompt)return'unavailable';
-const p=deferredPrompt;deferredPrompt=null;
+const p=deferredPrompt;deferredPrompt=null;window.deferredInstallPrompt=null;
 try{p.prompt();const choice=await p.userChoice;return choice.outcome}catch(e){return'dismissed'}};
 document.getElementById('installBtn').onclick=async()=>{
 const outcome=await window.promptInstallApp();
