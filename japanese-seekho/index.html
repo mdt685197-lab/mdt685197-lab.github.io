@@ -117,6 +117,10 @@ input[type=range]{flex:1;min-width:90px}
 .opt-chip{padding:14px 10px;border:2px solid #e5e5e5;border-radius:14px;background:#fff;font-size:15px;font-weight:700;cursor:pointer;box-shadow:0 3px 0 #e5e5e5;text-align:center}
 .opt-chip.sel{border-color:#58cc02;background:#d7ffb8;box-shadow:0 3px 0 #58cc02}
 .step-dots{display:flex;gap:6px;margin:8px 0}.step-dots i{flex:1;height:8px;border-radius:4px;background:#e5e5e5}.step-dots i.on{background:#58cc02}
+.step-label{display:inline-block;background:#d7ffb8;color:#2f7a00;font-weight:800;font-size:13px;border-radius:999px;padding:5px 12px;margin:4px 0}
+.install-steps{background:#fff;border:2px solid #f1e3d3;border-radius:16px;padding:14px 16px;margin:14px 0;text-align:left}
+.install-steps ol{margin:8px 0 0;padding-left:22px;line-height:1.65;font-size:15px}
+.install-status{font-weight:700;margin:12px 0}
 .unit-head{display:flex;justify-content:space-between;align-items:center;cursor:pointer}
 .lesson-row{display:flex;justify-content:space-between;align-items:center;width:100%;text-align:left;padding:12px;margin:6px 0;border:2px solid #f1e3d3;border-radius:12px;background:#fff;font-size:15px;font-weight:600;cursor:pointer}
 .lesson-row .done{color:#58cc02;font-weight:800}
@@ -364,10 +368,18 @@ if(right){quiz.score++;tone([880,1318],.22,'sine',.2)}else{btn.classList.add('wr
 setTimeout(()=>speak(q.item[0],q.item[1],document.querySelector('#quizCard .speak')),450);
 setTimeout(()=>{quiz.i++;showQ()},1900)}
 let deferredPrompt=null;
-window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferredPrompt=e});
+window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferredPrompt=e;
+window.dispatchEvent(new Event('jseekho-install-ready'))});
+window.addEventListener('appinstalled',()=>{deferredPrompt=null;
+window.dispatchEvent(new Event('jseekho-installed'))});
+/* Shared with app.js: resolves 'accepted' | 'dismissed' | 'unavailable' */
+window.promptInstallApp=async function(){
+if(!deferredPrompt)return'unavailable';
+const p=deferredPrompt;deferredPrompt=null;
+try{p.prompt();const choice=await p.userChoice;return choice.outcome}catch(e){return'dismissed'}};
 document.getElementById('installBtn').onclick=async()=>{
-if(deferredPrompt){deferredPrompt.prompt();await deferredPrompt.userChoice;deferredPrompt=null}
-else document.getElementById('installHelp').style.display='block'};
+const outcome=await window.promptInstallApp();
+if(outcome==='unavailable')document.getElementById('installHelp').style.display='block'};
 if(window.matchMedia('(display-mode: standalone)').matches)document.getElementById('installCard').style.display='none';
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
 renderPath();save();

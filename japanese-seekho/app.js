@@ -82,13 +82,70 @@ var QUESTIONS=[
 var INTEREST_TAGS={'Movies':'movies','Anime':'anime','Web series':'movies','Music':'music','Games':'games',
  'Sports':'sports','Food & cooking':'food','Travel':'travel','Technology':'technology','Books & comics':'culture'};
 var draft=null,step=0;
+/* Install-first flow: a brand-new user who opens the link in a browser
+   first sees the install step; only after that comes the ID step.
+   Users opening the installed app (standalone), and users who already
+   have an ID on this phone, are never stopped by the install step. */
+var installGatePassed=false,installDone=false;
+function isInstalledApp(){
+  return (window.matchMedia&&window.matchMedia('(display-mode: standalone)').matches)||
+         window.navigator.standalone===true;
+}
+function needsInstallStep(){
+  return !installGatePassed&&!current&&profiles.length===0&&!isInstalledApp();
+}
+window.addEventListener('jseekho-installed',function(){
+  installDone=true;
+  if(step===-1&&document.getElementById('onboard').classList.contains('open'))renderStep();
+});
+window.addEventListener('jseekho-install-ready',function(){
+  if(step===-1&&document.getElementById('onboard').classList.contains('open'))renderStep();
+});
 function dots(n){var h='<div class="step-dots">';for(var i=0;i<5;i++)h+='<i class="'+(i<=n?'on':'')+'"></i>';return h+'</div>'}
 function showOnboard(){document.getElementById('onboard').classList.add('open');renderStep()}
 function hideOnboard(){document.getElementById('onboard').classList.remove('open')}
 function renderStep(){
   var el=document.getElementById('onboardInner');
+  if(step===-1){
+    el.innerHTML='<span class="step-label">Step 1 of 2 — Install the app</span>'+
+    '<h2>📲 Install Japanese Seekho first</h2>'+
+    '<p class="small">First install the app on your home screen. After installing, you will create your ID and start learning — just like a proper app.</p>'+
+    (installDone
+      ?'<p class="install-status">✅ Installed! Now create your ID.</p>'
+      :'<button class="btn red" id="obInstall">Install app</button>'+
+       '<div class="install-steps"><b>If no install box appears, install it manually:</b><ol>'+
+       '<li>Tap Chrome\'s <b>⋮ menu</b> (top right corner)</li>'+
+       '<li>Tap <b>Install app</b> or <b>Add to Home screen</b></li>'+
+       '<li>Tap <b>Install</b> / <b>Add</b></li>'+
+       '<li>Open <b>Japanese Seekho</b> from your home screen</li></ol>'+
+       '<p class="small">On iPhone: tap <b>Share</b> → <b>Add to Home Screen</b>. If the Install option is missing, open this link in Chrome first.</p></div>'+
+       '<p class="install-status" id="obInstallStatus"></p>')+
+    '<button class="btn'+(installDone?'':' ghost')+'" id="obInstalled">'+
+      (installDone?'Continue — create my ID →':'I have installed it — continue →')+'</button>';
+    var installBtn=document.getElementById('obInstall');
+    if(installBtn)installBtn.onclick=function(){
+      var status=document.getElementById('obInstallStatus');
+      if(typeof window.promptInstallApp!=='function'){
+        if(status)status.textContent='Please use the manual steps above: ⋮ menu → Install app.';
+        return;
+      }
+      window.promptInstallApp().then(function(outcome){
+        if(outcome==='accepted'){installDone=true;renderStep()}
+        else if(outcome==='dismissed'){
+          if(status)status.textContent='No problem — tap Install app again, or use the manual steps above.';
+        }else{
+          if(status)status.textContent='Please use the manual steps above: ⋮ menu → Install app → Install.';
+        }
+      });
+    };
+    document.getElementById('obInstalled').onclick=function(){
+      installGatePassed=true;step=0;renderStep();
+    };
+    return;
+  }
   if(step===0){
-    el.innerHTML=dots(0)+'<h2>🇯🇵 Welcome to Japanese Seekho</h2>'+
+    el.innerHTML=(installGatePassed?'<span class="step-label">Step 2 of 2 — Create your ID</span>':'')+
+    dots(0)+'<h2>🇯🇵 Welcome to Japanese Seekho</h2>'+
     '<p class="small">Create your ID to start learning. It takes less than a minute.</p>'+
     '<div class="field"><label for="obName">Your name</label><input id="obName" type="text" autocomplete="name" placeholder="e.g. Aarav"></div>'+
     '<div class="field"><label for="obBirth">Your birthday</label><input id="obBirth" type="date"></div>'+
@@ -215,7 +272,7 @@ function renderProfileCard(){
   '<button class="btn ghost" onclick="openOnboard()">Switch user / new ID</button>';
   updateGreet();
 }
-window.openOnboard=function(){draft=null;step=0;showOnboard()};
+window.openOnboard=function(){draft=null;step=needsInstallStep()?-1:0;showOnboard()};
 
 /* ---------- Full course lessons ---------- */
 function courseTotals(){
@@ -371,5 +428,5 @@ renderCourse();
 var currentId=localStorage.getItem(CURRENT_KEY);
 var existing=profiles.find(function(p){return p.id===currentId});
 if(existing){activate(existing)}
-else{renderProfileCard();showOnboard()}
+else{renderProfileCard();step=needsInstallStep()?-1:0;showOnboard()}
 })();
