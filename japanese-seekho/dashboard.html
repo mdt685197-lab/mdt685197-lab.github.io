@@ -124,12 +124,11 @@
     </form>
 
     <p class="muted" style="margin-top:16px">
-      This PIN protects the dashboard view on this device only. Real protection
-      for user data from other phones comes with a backend login.
+      Your PIN is checked by the secure database itself — without the correct
+      PIN, nobody can see the user list. Never share your PIN.
     </p>
     <p class="muted" id="pinForgot" hidden>
-      Forgot your PIN? It cannot be recovered. Clearing this site's browser
-      data removes the PIN — but it also removes app data stored on this device.
+      Forgot your PIN? It cannot be recovered from the database. Keep it safe and never share it.
     </p>
   </section>
 
@@ -148,11 +147,11 @@
         <div id="usersList"></div>
         <div id="emptyState" class="empty" hidden>
           <div class="big" aria-hidden="true">&#127891;</div>
-          <h2>No users yet on this device</h2>
-          <p>When someone creates their ID in the Japanese Seekho app
-             <strong>on this device</strong>, their progress will appear here.</p>
-          <p>Users on other phones will not show up here until a free database
-             backend is connected — this page cannot see inside other phones.</p>
+          <h2>No users yet</h2>
+          <p>When someone creates their ID in the Japanese Seekho app and opens
+             the app with internet, their progress will appear here.</p>
+          <p>Friends who joined earlier will show up the next time they open
+             the app — their phone then sends their record to your dashboard.</p>
         </div>
         <p class="muted" id="noMatch" hidden>No users match your search.</p>
       </div>
@@ -173,19 +172,31 @@
 'use strict';
 
 /* ------------------------------------------------------------------ *
- * Backend placeholder.
- * Leave url empty to show data from this device only.
- * To see users from other phones, set url to your free database
- * backend endpoint. It must return (GET) a JSON array of profiles
- * in the same shape the app stores locally:
- *   [{id, name, createdAt, lastActive, totalSeconds, xp, level,
- *     lessonsDone, writeChecks, writeAvg, writeBest, streak,
- *     quizCorrect, quizTotal,
- *     answers:{interest, country, dream, why}}]
- * Birthday is never part of this shape and is never shown here.
- * If anonKey is set, it is sent as: Authorization: Bearer <anonKey>
+ * Secure database (Supabase). Privacy rules in the database itself:
+ * the user list can only be read with the owner's PIN hash, direct
+ * table access is blocked, and a user's record can only be updated
+ * with that user's own secret. Birthday is never sent or shown.
  * ------------------------------------------------------------------ */
-var BACKEND = { url: '', anonKey: '' };
+var BACKEND = {
+  url: 'https://wmyaubznspvuirrfndiv.supabase.co',
+  key: 'sb_publishable_pwLHecEcLMTr-O5TZeOUTg_JyQMSpNn'
+};
+var ownerPinHash = null; /* kept in memory only, never stored */
+
+function rpc(fn, body) {
+  return fetch(BACKEND.url + '/rest/v1/rpc/' + fn, {
+    method: 'POST',
+    headers: {
+      'apikey': BACKEND.key,
+      'Authorization': 'Bearer ' + BACKEND.key,
+      'Content-Type': 'application/json'
+    },
+    body: JSON.stringify(body)
+  }).then(function (res) {
+    if (!res.ok) throw new Error('HTTP ' + res.status);
+    return res.json();
+  });
+}
 
 var PROFILES_KEY = 'jseekho_profiles_v2';
 var PIN_HASH_KEY = 'jseekho_owner_pin_hash';
@@ -334,7 +345,7 @@ function renderPinScreen() {
   $('pinTitle').textContent = isSet ? 'Owner PIN' : 'Set your owner PIN';
   $('pinIntro').textContent = isSet
     ? 'Enter your owner PIN to see the dashboard.'
-    : 'First visit: choose a 4–8 digit PIN. Only its secure hash is stored on this device — never the PIN itself.';
+    : 'First visit: choose a 4–8 digit PIN. It becomes your owner PIN in the secure database — only its hash is stored, never the PIN itself. Set it now, before sharing the dashboard link with anyone.';
   $('pinLabel').textContent = isSet ? 'PIN' : 'New PIN (4–8 digits)';
   $('confirmWrap').hidden = isSet;
   $('pinSubmit').textContent = isSet ? 'Unlock' : 'Set PIN and open dashboard';
@@ -359,43 +370,53 @@ function handlePinSubmit(ev) {
   var fail = function (msg) { finish(); showPinError(msg); };
 
   sha256Hex(pin).then(function (hash) {
-    if (!pinIsSet()) {
-      if ($('pinConfirm').value.trim() !== pin) {
-        fail('The two PINs do not match. Please type the same PIN again.');
-        return;
-      }
-      try {
-        localStorage.setItem(PIN_HASH_KEY, hash);
-      } catch (e) {
-        fail('Could not save the PIN on this device. Browser storage may be blocked.');
-        return;
-      }
-      finish();
-      unlock();
-    } else if (hash === localStorage.getItem(PIN_HASH_KEY)) {
-      finish();
-      unlock();
-    } else {
+    var localSet = pinIsSet();
+    if (!localSet && $('pinConfirm').value.trim() !== pin) {
+      fail('The two PINs do not match. Please type the same PIN again.');
+      return;
+    }
+    if (localSet && hash !== localStorage.getItem(PIN_HASH_KEY)) {
       $('pinInput').value = '';
       fail('Wrong PIN. Please try again.');
       $('pinInput').focus();
+      return;
     }
+    /* First time ever: this sets the owner PIN in the database.
+       If a PIN is already set there, this does nothing (returns false)
+       and the list check below decides if the PIN is correct. */
+    rpc('js_owner_set_pin', { p_pin_hash: hash }).then(function (justSet) {
+      return rpc('js_owner_list', { p_pin_hash: hash }).then(function (rows) {
+        if (!justSet && (!Array.isArray(rows) || rows.length === 0)) {
+          $('pinInput').value = '';
+          fail('Wrong PIN — the database did not accept it. Nothing is shown. Please try again.');
+          $('pinInput').focus();
+          return;
+        }
+        try { localStorage.setItem(PIN_HASH_KEY, hash); } catch (e) {}
+        ownerPinHash = hash;
+        finish();
+        unlock(rows);
+      });
+    }).catch(function () {
+      fail('Could not reach the secure database. Check your internet and try again.');
+    });
   }).catch(function () {
     fail('PIN protection needs a secure (https) connection in this browser. Please open this page over https.');
   });
 }
 
-function unlock() {
+function unlock(prefetchedRows) {
   unlocked = true;
   $('pinScreen').hidden = true;
   $('dashboard').hidden = false;
   $('lockBtn').hidden = false;
   $('refreshBtn').hidden = false;
-  loadData();
+  loadData(prefetchedRows);
 }
 
 function lock() {
   unlocked = false;
+  ownerPinHash = null;
   profiles = [];
   $('dashboard').hidden = true;
   $('lockBtn').hidden = true;
@@ -429,33 +450,49 @@ function setNotice(text, kind) {
   el.className = 'notice' + (kind ? ' ' + kind : '');
 }
 
-var LOCAL_NOTICE = 'Showing data from this device only. To see users from other phones, connect a free database backend.';
+var LOCAL_NOTICE = 'Showing users from all phones that have opened the app with internet. A friend who joined earlier appears after they open the app once more.';
 
-function loadData() {
+function rowToProfile(row) {
+  var d = (row && row.data) || {};
+  var p = {};
+  for (var k in d) p[k] = d[k];
+  p.id = row.id;
+  p.name = row.name || d.name || 'Unnamed user';
+  p.createdAt = d.createdAt || row.created_at;
+  p.lastActive = d.lastActive || row.updated_at;
+  return p;
+}
+
+function mergeProfiles(remote, local) {
+  var byId = {};
+  remote.concat(local).forEach(function (p) {
+    if (!p || !p.id || p.id === 'JS-TEST1') return; /* JS-TEST1 = privacy test dummy */
+    var prev = byId[p.id];
+    if (!prev || new Date(p.lastActive || 0) >= new Date(prev.lastActive || 0)) byId[p.id] = p;
+  });
+  return Object.keys(byId).map(function (id) { return byId[id]; });
+}
+
+function loadData(prefetchedRows) {
   if (!unlocked) return;
-  if (!BACKEND.url) {
-    profiles = readLocalProfiles();
-    setNotice(LOCAL_NOTICE, '');
+  var local = readLocalProfiles();
+  if (Array.isArray(prefetchedRows)) {
+    profiles = mergeProfiles(prefetchedRows.map(rowToProfile), local);
+    setNotice(LOCAL_NOTICE, 'ok');
     render();
     return;
   }
-  setNotice('Loading users from the connected backend…', '');
-  var headers = {};
-  if (BACKEND.anonKey) headers['Authorization'] = 'Bearer ' + BACKEND.anonKey;
-  fetch(BACKEND.url, { method: 'GET', headers: headers })
-    .then(function (res) {
-      if (!res.ok) throw new Error('HTTP ' + res.status);
-      return res.json();
-    })
-    .then(function (data) {
-      if (!Array.isArray(data)) throw new Error('Unexpected response shape');
-      profiles = data;
-      setNotice('Connected to backend — showing users from all devices that sync to it.', 'ok');
+  if (!ownerPinHash) { lock(); return; }
+  setNotice('Loading users from your secure database…', '');
+  rpc('js_owner_list', { p_pin_hash: ownerPinHash })
+    .then(function (rows) {
+      profiles = mergeProfiles((rows || []).map(rowToProfile), local);
+      setNotice(LOCAL_NOTICE, 'ok');
       render();
     })
     .catch(function () {
-      profiles = readLocalProfiles();
-      setNotice('Could not reach the backend, so this is local data instead. ' + LOCAL_NOTICE, 'err');
+      profiles = mergeProfiles([], local);
+      setNotice('Could not reach the database right now — showing only this phone\'s users. Tap Refresh to try again.', 'err');
       render();
     });
 }
@@ -643,7 +680,7 @@ function renderUsers() {
 function rankingsPage() {
   if (!profiles.length) {
     return emptyPage('Rankings', 'Who is at which rank',
-      'No users yet on this device. Rankings will appear here when users create their ID in the app on this device.');
+      'No users yet. Rankings will appear here when users create their ID in the app and open it with internet.');
   }
   var rows = rankedProfiles().map(function (p, i) {
     return userRow(p, {
@@ -665,8 +702,8 @@ function rankingsPage() {
 
 function usersPage() {
   if (!profiles.length) {
-    return emptyPage('All users', 'Every user on this device',
-      'No users yet on this device. Users will appear here when they create their ID in the app on this device.');
+    return emptyPage('All users', 'Every user from all phones',
+      'No users yet. Users will appear here when they create their ID in the app and open it with internet.');
   }
   var list = profiles.slice().sort(function (a, b) {
     return new Date(a.createdAt || 0) - new Date(b.createdAt || 0);
@@ -689,8 +726,8 @@ function activeTodayPage() {
   if (!list.length) {
     return emptyPage('Active today', 'Users who opened the app today',
       profiles.length
-        ? 'Nobody has been active today yet on this device.'
-        : 'No users yet on this device.');
+        ? 'Nobody has been active today yet.'
+        : 'No users yet.');
   }
   var rows = list.map(function (p) {
     return userRow(p, {
@@ -711,7 +748,7 @@ function activeTodayPage() {
 function learningTimePage() {
   if (!profiles.length) {
     return emptyPage('Learning time', 'How long each user has learned',
-      'No users yet on this device.');
+      'No users yet.');
   }
   var totalSeconds = profiles.reduce(function (sum, p) { return sum + num(p.totalSeconds); }, 0);
   var list = profiles.slice().sort(function (a, b) { return num(b.totalSeconds) - num(a.totalSeconds); });
@@ -734,7 +771,7 @@ function learningTimePage() {
 function levelsPage() {
   if (!profiles.length) {
     return emptyPage('Levels', 'Which level each user is on',
-      'No users yet on this device.');
+      'No users yet.');
   }
   var avg = profiles.reduce(function (sum, p) { return sum + num(p.level); }, 0) / profiles.length;
   var list = profiles.slice().sort(function (a, b) {
@@ -758,7 +795,7 @@ function levelsPage() {
 function writingPage() {
   if (!profiles.length) {
     return emptyPage('Writing scores', 'How perfect each user writes',
-      'No users yet on this device.');
+      'No users yet.');
   }
   var writers = profiles.filter(function (p) { return num(p.writeChecks) > 0; })
     .sort(function (a, b) { return num(b.writeAvg) - num(a.writeAvg); });
@@ -785,7 +822,7 @@ function writingPage() {
   }).join('');
   return '<h2 class="page-title">Average writing score: ' + (avg === null ? '—' : avg + '%') + '</h2>' +
     '<p class="page-sub">Every user by writing average, best first. Tap a user for their full profile.</p>' +
-    (rows || '<div class="card empty"><p>Nobody has done a writing check yet on this device.</p></div>') +
+    (rows || '<div class="card empty"><p>Nobody has done a writing check yet.</p></div>') +
     (noRows ? '<h3>Not tried writing yet</h3>' + noRows : '');
 }
 

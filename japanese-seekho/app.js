@@ -31,7 +31,55 @@ function syncProfile(){
   var i=profiles.findIndex(function(p){return p.id===current.id});
   if(i>=0)profiles[i]=current;else profiles.push(current);
   storeProfiles(profiles);
+  scheduleCloudSync();
 }
+/* ---------- Cloud sync to owner's database (Supabase) ----------
+   Privacy: birthday never leaves this phone, not even as its hash.
+   We send a second hash made from the first hash, which cannot be
+   reversed to the birthday. The database only accepts an update to
+   a user's record when that secret hash matches, and nobody can
+   read the user list without the owner's PIN. Offline use is fine:
+   sync simply retries later and never blocks learning. */
+var CLOUD={url:'https://wmyaubznspvuirrfndiv.supabase.co',
+  key:'sb_publishable_pwLHecEcLMTr-O5TZeOUTg_JyQMSpNn'};
+var cloudTimer=null,cloudLast=0,cloudDirty=false,cloudSecretCache={};
+function cloudPayload(p){
+  return {id:p.id,name:p.name,answers:p.answers||{},
+    createdAt:p.createdAt,lastActive:p.lastActive,
+    totalSeconds:p.totalSeconds||0,xp:p.xp||0,level:levelOf(p),
+    lessonsDone:p.lessonsDone||0,streak:p.streak||0,
+    writeChecks:p.writeChecks||0,writeAvg:p.writeAvg||0,writeBest:p.writeBest||0,
+    quizCorrect:p.quizCorrect||0,quizTotal:p.quizTotal||0};
+}
+function cloudSyncNow(keepalive){
+  if(!current||!current.birthHash)return;
+  var p=current;
+  var secretP=cloudSecretCache[p.id]
+    ?Promise.resolve(cloudSecretCache[p.id])
+    :sha256('jseekho-secret|'+p.birthHash).then(function(h){cloudSecretCache[p.id]=h;return h});
+  secretP.then(function(secret){
+    return fetch(CLOUD.url+'/rest/v1/rpc/js_upsert_user',{
+      method:'POST',keepalive:!!keepalive,
+      headers:{'apikey':CLOUD.key,'Authorization':'Bearer '+CLOUD.key,'Content-Type':'application/json'},
+      body:JSON.stringify({p_id:p.id,p_secret_hash:secret,p_name:p.name,p_data:cloudPayload(p)})
+    });
+  }).then(function(res){
+    if(res&&res.ok){cloudDirty=false;cloudLast=Date.now()}
+    else cloudDirty=true;
+  }).catch(function(){cloudDirty=true});
+}
+function scheduleCloudSync(){
+  cloudDirty=true;
+  if(cloudTimer)return;
+  var wait=Math.max(2000,20000-(Date.now()-cloudLast));
+  cloudTimer=setTimeout(function(){cloudTimer=null;if(cloudDirty)cloudSyncNow(false)},wait);
+}
+window.addEventListener('online',function(){if(cloudDirty)cloudSyncNow(false)});
+document.addEventListener('visibilitychange',function(){
+  if(document.hidden&&cloudDirty)cloudSyncNow(true);
+});
+window.addEventListener('pagehide',function(){if(cloudDirty)cloudSyncNow(true)});
+
 /* Wrap save() so every progress change also updates the profile record */
 var origSave=window.save;
 window.save=function(){if(origSave)origSave();syncProfile();renderProfileCard()};
@@ -260,6 +308,7 @@ function activate(p,inheritLegacy){
   if(!S.days.includes(new Date().toISOString().slice(0,10)))S.days.push(new Date().toISOString().slice(0,10));
   renderStats();renderPath();renderCourse();renderProfileCard();updateGreet();
   syncProfile();
+  cloudSyncNow(false); /* ID banne / app khulne par turant dashboard tak pahunche */
 }
 function updateGreet(){
   if(!current)return;
