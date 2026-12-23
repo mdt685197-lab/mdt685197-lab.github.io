@@ -279,11 +279,44 @@ b.onclick=()=>{writeCat=c;writeItem=c.items[0];renderWriteCats();renderWritePick
 function renderWritePick(){const el=document.getElementById('writePick');el.innerHTML='';
 writeCat.items.forEach(item=>{const d=document.createElement('div');d.className='pick'+(item===writeItem?' sel':'');
 d.innerHTML='<span class="k">'+item[0]+'</span><span class="r">'+item[1]+'</span>';
-d.onclick=()=>{writeItem=item;renderWritePick();selectWrite(item,true)};el.appendChild(d)})}
+d.onclick=()=>{writeItem=item;renderWritePick();showModeChoice(item)};el.appendChild(d)})}
 function openWritePage(){const pg=document.getElementById('writePage');if(pg)pg.classList.add('open');
 setTimeout(()=>{sizeCanvas();playStrokes()},60)}
 function closeWritePage(){const pg=document.getElementById('writePage');if(pg)pg.classList.remove('open');clearAnim()}
 document.getElementById('writeBack').onclick=closeWritePage;
+/* Two ways to write, user chooses after tapping a letter:
+   'trace' = light guide letter on the board, write over it (overlay);
+   'blank' = blank board, write from memory. Switchable any time. */
+let writeMode='blank';
+function setWriteMode(mode){
+  writeMode=mode;
+  document.getElementById('writePage').classList.toggle('trace',mode==='trace');
+  document.getElementById('modeTrace').classList.toggle('active',mode==='trace');
+  document.getElementById('modeBlank').classList.toggle('active',mode==='blank');
+}
+function buildGuide(){
+  const g=document.getElementById('guideSvg');if(!g)return;
+  g.innerHTML=strokesFor(writeItem[0]).map(s=>'<path d="'+s.d+'" transform="'+s.transform+'"/>').join('');
+}
+let pendingItem=null;
+function showModeChoice(item){
+  pendingItem=item;
+  document.getElementById('modeChar').textContent=item[0];
+  document.getElementById('modeTitle').textContent='How do you want to write '+item[1]+'?';
+  document.getElementById('modeSheet').classList.add('open');
+}
+function chooseMode(mode){
+  document.getElementById('modeSheet').classList.remove('open');
+  setWriteMode(mode);
+  if(pendingItem)selectWrite(pendingItem,true);
+  pendingItem=null;
+}
+document.getElementById('optTrace').onclick=()=>chooseMode('trace');
+document.getElementById('optBlank').onclick=()=>chooseMode('blank');
+document.getElementById('optCancel').onclick=()=>{document.getElementById('modeSheet').classList.remove('open');pendingItem=null};
+document.getElementById('modeSheet').addEventListener('click',e=>{if(e.target.id==='modeSheet'){e.target.classList.remove('open');pendingItem=null}});
+document.getElementById('modeTrace').onclick=()=>setWriteMode('trace');
+document.getElementById('modeBlank').onclick=()=>setWriteMode('blank');
 function selectWrite(item,open){
   document.getElementById('writeChar').textContent=item[0];
   document.getElementById('writeRomaji').textContent=item[1];
@@ -292,8 +325,8 @@ function selectWrite(item,open){
     writeCat.id==='words' ? 'Meaning: '+item[2] :
     'Hindi sound: '+item[2];
   document.getElementById('writeSpeak').innerHTML=speakBtn(item[0],item[1].split(' / ')[0].replace(/\(.*\)/,''));
-  resetCheck();
-  if(open)openWritePage();
+  resetCheck();buildGuide();
+  if(open){if(canvasReady){ctx.save();ctx.setTransform(1,0,0,1,0,0);ctx.clearRect(0,0,canvas.width,canvas.height);ctx.restore()}undoStack.length=0;openWritePage()}
   const n=strokesFor(item[0]).length;
   document.getElementById('strokeCount').textContent=n+' strokes — watch line by line';
   playStrokes();
@@ -393,18 +426,21 @@ function resetCheck(){
 }
 function maskFromCanvas(srcCanvas){
   const N=72,c=document.createElement('canvas');c.width=N;c.height=N;
-  const x=c.getContext('2d');x.drawImage(srcCanvas,0,0,N,N);
+  const x=c.getContext('2d');
+  const sc=Math.min(N/srcCanvas.width,N/srcCanvas.height);
+  const w=srcCanvas.width*sc,h=srcCanvas.height*sc;
+  x.drawImage(srcCanvas,(N-w)/2,(N-h)/2,w,h);
   const d=x.getImageData(0,0,N,N).data;let m=new Uint8Array(N*N);
-  for(let i=0;i<N*N;i++)m[i]=d[i*4+3]>40?1:0;
+  for(let i=0;i<N*N;i++)m[i]=d[i*4+3]>28?1:0;
   return normalizeMask(m,N);
 }
 function targetMask(){
   const N=72,c=document.createElement('canvas');c.width=436;c.height=436;
-  const x=c.getContext('2d');x.lineCap='round';x.lineJoin='round';x.strokeStyle='#000';x.lineWidth=17;
+  const x=c.getContext('2d');x.lineCap='round';x.lineJoin='round';x.strokeStyle='#000';x.lineWidth=14;
   x.scale(4,4);
   strokesFor(writeItem[0]).forEach(s=>{
     const m=/translate\(([\d.]+),([\d.]+)\) scale\(([\d.]+)\)/.exec(s.transform)||[0,0,0,1];
-    x.save();x.translate(+m[1],+m[2]);x.scale(+m[3],+m[3]);x.lineWidth=17/(+m[3]);
+    x.save();x.translate(+m[1],+m[2]);x.scale(+m[3],+m[3]);x.lineWidth=14/(+m[3]);
     x.stroke(new Path2D(s.d));x.restore();
   });
   return maskFromCanvas(c);
@@ -432,31 +468,57 @@ function distField(m,N){
       const j=ny*N+nx;if(d[j]>d[i]+1){d[j]=d[i]+1;q.push(j)}}}
   return d;
 }
-function shapeScore(user,target){
-  /* Human-friendly scoring: real handwriting is never perfect — even native
-     writers wobble, tilt and change sizes. So we forgive small shifts:
-     a stroke counts as matching if it lands within a few pixels of the
-     target (tolerance F1), blended with overall shape distance.
-     A slightly wobbly letter scores high; a completely different shape
-     (circle instead of square) still scores low. */
-  const N=72,dt=distField(target,N),du=distField(user,N);
-  const TOL=2.4;
-  let su=0,cu=0,st=0,ct=0,hitU=0,hitT=0;
-  for(let i=0;i<N*N;i++){
-    if(user[i]){su+=dt[i];cu++;if(dt[i]<=TOL)hitU++}
-    if(target[i]){st+=du[i];ct++;if(du[i]<=TOL)hitT++}
+function dilateMask(m,N){
+  const out=new Uint8Array(m);
+  for(let y=0;y<N;y++)for(let x=0;x<N;x++)if(m[y*N+x]){
+    if(x>0)out[y*N+x-1]=1;if(x<N-1)out[y*N+x+1]=1;
+    if(y>0)out[(y-1)*N+x]=1;if(y<N-1)out[(y+1)*N+x]=1;
   }
-  if(!cu||!ct)return 0;
-  const precision=hitU/cu,recall=hitT/ct;
-  const f1=(precision+recall)?2*precision*recall/(precision+recall):0;
-  const avg=(su/cu+st/ct)/2;
-  const distScore=Math.exp(-avg/5.5);
-  /* Ink amount sanity: far too little or far too much ink lowers score gently */
-  const ratio=Math.min(cu,ct)/Math.max(cu,ct);
-  const inkScore=0.55+0.45*ratio;
-  let pct=Math.round(100*(0.62*f1+0.38*distScore)*inkScore);
-  /* Encouragement curve: lift mid scores a little, never punish wobble */
-  if(pct>=38&&pct<92)pct=Math.min(96,Math.round(pct+(pct-38)*0.08));
+  return out;
+}
+function shapeScore(user0,target){
+  /* Human-friendly scoring: real handwriting is never perfect — even native
+     writers wobble, tilt, write small or off-centre. Size and position are
+     normalised first, thin pen lines are thickened a little, and we try a
+     few small shifts so a slightly misplaced letter still matches. A stroke
+     counts as matching if it lands within a few pixels of the target
+     (tolerance F1), blended with overall shape distance. A wobbly letter
+     scores high; a completely different shape (circle for square) is red. */
+  const N=72,user=dilateMask(user0,N);
+  const dt=distField(target,N),du=distField(user,N);
+  let ct=0;for(let i=0;i<N*N;i++)if(target[i])ct++;
+  let cu0=0;for(let i=0;i<N*N;i++)if(user[i])cu0++;
+  if(!cu0||!ct)return 0;
+  const TOL=2.4;
+  let best=0;
+  for(let dy=-4;dy<=4;dy+=2)for(let dx=-4;dx<=4;dx+=2){
+    let su=0,cu=0,hitU=0;
+    for(let y=0;y<N;y++)for(let x=0;x<N;x++)if(user[y*N+x]){
+      const nx=x+dx,ny=y+dy;
+      const d=(nx<0||ny<0||nx>=N||ny>=N)?9:dt[ny*N+nx];
+      su+=d;cu++;if(d<=TOL)hitU++;
+    }
+    let st=0,hitT=0,farT=0;
+    for(let y=0;y<N;y++)for(let x=0;x<N;x++)if(target[y*N+x]){
+      const nx=x-dx,ny=y-dy;
+      const d=(nx<0||ny<0||nx>=N||ny>=N)?9:du[ny*N+nx];
+      st+=d;if(d<=TOL)hitT++;if(d>8)farT++;
+    }
+    const precision=hitU/cu,recall=hitT/ct;
+    const f1=(precision+recall)?2*precision*recall/(precision+recall):0;
+    const avg=(su/cu+st/ct)/2;
+    const distScore=Math.exp(-avg/4.2);
+    /* Missing whole parts (e.g. square corners when a circle is drawn)
+       must pull the score down, even if the rest overlaps well. */
+    const raw=(0.58*f1+0.42*distScore)*(1-1.1*(farT/ct));
+    if(raw>best)best=raw;
+  }
+  /* Ink amount sanity, kept gentle: writing thinner/smaller is not wrong */
+  const ratio=Math.min(cu0,ct)/Math.max(cu0,ct);
+  const inkScore=0.72+0.28*ratio;
+  let pct=Math.round(100*best*inkScore);
+  /* Encouragement curve: lift mid scores, never punish wobble */
+  if(pct>=34&&pct<92)pct=Math.min(96,Math.round(pct+(pct-34)*0.08));
   return Math.max(0,Math.min(98,pct));
 }
 document.getElementById('checkBtn').onclick=()=>{
@@ -466,12 +528,12 @@ document.getElementById('checkBtn').onclick=()=>{
   if(!user){res.className='check-result bad';txt.textContent='Write the letter on the board first, then press Check.';
     bar.style.width='0';wrap.classList.remove('good');wrap.classList.add('bad');return}
   const pct=shapeScore(user,targetMask());
-  const good=pct>=62;
+  const good=pct>=60;
   wrap.classList.toggle('good',good);wrap.classList.toggle('bad',!good);
   res.className='check-result '+(good?'good':'bad');
   const msg=pct>=85?'Excellent! Beautiful writing.':
     pct>=70?'Great job! That looks right.':
-    pct>=62?'Good! Close enough — real handwriting is never perfect.':
+    pct>=60?'Good! Close enough — real handwriting is never perfect.':
     pct>=45?'Almost there! Watch the pattern once more and try again.':
     'That shape is quite different. Watch the strokes slowly, then try again.';
   txt.textContent=(good?'✅ ':'💪 ')+pct+'% correct — '+msg;

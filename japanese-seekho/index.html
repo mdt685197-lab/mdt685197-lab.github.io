@@ -133,19 +133,49 @@ input[type=range]{flex:1;min-width:90px}
 .search{width:100%;padding:13px;border:2px solid #e5e5e5;border-radius:14px;font-size:16px;margin-bottom:12px;background:#fff}
 .mini-opt{display:block;width:100%;text-align:left;padding:12px;margin:7px 0;border:2px solid #e5e5e5;border-radius:12px;background:#fff;font-size:15px;cursor:pointer}
 .mini-opt.right{border-color:#58cc02;background:#d7ffb8}.mini-opt.wrong{border-color:#ff4b4b;background:#ffdfe0}
-/* Write practice page: reference + blank board on ONE screen, no scroll */
-.write-page{position:fixed;inset:0;background:#fff8f0;z-index:40;display:none;flex-direction:column;padding:10px 12px calc(10px + env(safe-area-inset-bottom));overflow:hidden}
+/* Write practice page: reference + board on ONE screen, no scroll.
+   Board gets almost all the space; every tool is compact. */
+.write-page{position:fixed;inset:0;background:#fff8f0;z-index:40;display:none;flex-direction:column;padding:6px 8px calc(6px + env(safe-area-inset-bottom));overflow:hidden}
 .write-page.open{display:flex}
-.write-top{display:flex;align-items:center;gap:10px;margin-bottom:6px}
-.write-top .back{border:2px solid #e5e5e5;background:#fff;border-radius:12px;padding:9px 14px;font-weight:800;cursor:pointer;box-shadow:0 3px 0 #e5e5e5}
-.write-ref{display:flex;gap:12px;align-items:center;background:#fff;border:2px solid #f1e3d3;border-radius:16px;padding:8px 12px}
-.write-ref .stroke-svg{width:118px;height:118px}
-.write-board{flex:1;min-height:0;display:flex;flex-direction:column;margin-top:8px}
-.write-board .canvas-wrap{flex:1;min-height:120px;aspect-ratio:auto}
-.write-page .tool-row{margin:6px 0}
-.write-page .btn{margin-top:8px;padding:12px}
-.write-page .check-result{margin-top:8px;padding:9px}
-@media(max-height:640px){.write-ref .stroke-svg{width:88px;height:88px}.write-page .small{display:none}}
+.write-top{display:flex;align-items:center;gap:6px;margin-bottom:5px}
+.write-top .back{border:2px solid #e5e5e5;background:#fff;border-radius:10px;padding:5px 10px;font-weight:800;font-size:13px;cursor:pointer;box-shadow:0 2px 0 #e5e5e5}
+.write-top b{font-size:14px;flex:1;white-space:nowrap;overflow:hidden}
+.mode-toggle{display:flex;background:#f1e3d3;border-radius:999px;padding:2px;gap:2px}
+.mode-toggle button{border:0;background:transparent;border-radius:999px;padding:5px 10px;font-weight:800;font-size:12px;cursor:pointer;color:#8a6d4a}
+.mode-toggle button.active{background:#1cb0f6;color:#fff}
+.write-ref{display:flex;gap:8px;align-items:center;background:#fff;border:2px solid #f1e3d3;border-radius:12px;padding:4px 8px}
+.write-ref .stroke-svg{width:74px;height:74px;border-radius:10px}
+.write-ref .jp{font-size:24px!important;line-height:1.1}
+.write-ref .speak{width:40px;height:40px}
+.write-ref .romaji{font-size:13px}
+.write-ref .meaning{font-size:12px}
+.write-ref .ref-btns{display:flex;flex-direction:column;gap:4px;margin-left:auto}
+.write-ref .ref-btns .tool{padding:4px 8px;font-size:11px;border-radius:8px;box-shadow:0 2px 0 #e5e5e5;white-space:nowrap}
+.write-board{flex:1;min-height:0;display:flex;flex-direction:column;margin-top:5px}
+.write-board .canvas-wrap{flex:1;min-height:160px;aspect-ratio:auto}
+.write-page .tool-row{margin:4px 0;gap:5px;flex-wrap:nowrap}
+.write-page .tool{padding:5px 8px;font-size:12px;border-radius:9px;box-shadow:0 2px 0 #e5e5e5;white-space:nowrap}
+.write-page .tool.icon{width:34px;height:32px;padding:0;font-size:16px}
+.write-page .swatch{width:22px;height:22px;border-width:2px;flex:none}
+.write-page input[type=range]{min-width:56px;flex:1;height:22px}
+.write-page .brush-label{font-size:11px;color:#888;font-weight:700;white-space:nowrap}
+.write-page .check-btn{margin-left:auto;background:#58cc02;color:#fff;border:0;border-radius:10px;padding:7px 14px;font-weight:800;font-size:14px;cursor:pointer;box-shadow:0 3px 0 #46a302;white-space:nowrap}
+.write-page .check-btn:active{transform:translateY(2px);box-shadow:0 1px 0 #46a302}
+.write-page .check-result{margin-top:5px;padding:6px 8px;font-size:14px;border-radius:10px}
+.write-page .check-bar{height:8px;margin-top:4px}
+.guide-svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;display:none}
+.guide-svg path{fill:none;stroke:#f2d5a7;stroke-width:8;stroke-linecap:round;stroke-linejoin:round}
+.write-page.trace .guide-svg{display:block}
+.mode-sheet{position:fixed;inset:0;background:rgba(60,40,20,.45);z-index:60;display:none;align-items:flex-end;justify-content:center}
+.mode-sheet.open{display:flex}
+.mode-card{background:#fff;width:100%;max-width:480px;border-radius:20px 20px 0 0;padding:18px 16px calc(18px + env(safe-area-inset-bottom));text-align:center}
+.mode-card .big-char{font-size:54px;line-height:1.15}
+.mode-card h3{margin:4px 0 12px;font-size:17px}
+.mode-opt{display:block;width:100%;text-align:left;border:2px solid #f1e3d3;background:#fffdf7;border-radius:14px;padding:13px 14px;margin:8px 0;cursor:pointer;box-shadow:0 3px 0 #f1e3d3}
+.mode-opt b{font-size:16px;display:block}
+.mode-opt span{font-size:13px;color:#888}
+.mode-cancel{border:0;background:none;font-weight:800;color:#888;padding:10px;cursor:pointer;font-size:14px}
+@media(max-height:640px){.write-ref .stroke-svg{width:58px;height:58px}.write-ref .meaning{display:none}}
 </style>
 </head>
 <body>
@@ -190,35 +220,41 @@ input[type=range]{flex:1;min-width:90px}
 <div class="chips" id="writeCats"></div>
 <div class="pick-grid" id="writePick"></div></div>
 <div class="write-page" id="writePage">
-<div class="write-top"><button class="back" id="writeBack">← Back</button><b>✍️ Writing practice</b></div>
+<div class="write-top"><button class="back" id="writeBack">← Back</button><b>✍️ Writing practice</b>
+<div class="mode-toggle"><button id="modeTrace">Trace</button><button id="modeBlank" class="active">Blank</button></div></div>
 <div class="write-ref">
-<div class="stroke-box">
 <svg class="stroke-svg" id="strokeSvg" viewBox="0 0 109 109" aria-label="Stroke order"></svg>
 <div>
-<div class="jp" id="writeChar" style="font-size:34px"></div>
+<div class="jp" id="writeChar"></div>
 <div class="romaji" id="writeRomaji"></div>
 <div class="meaning" id="writeMeaning"></div>
-<div style="margin-top:8px" id="writeSpeak"></div>
-</div></div></div>
-<div class="tool-row">
-<button class="tool" id="replayBtn">▶ Watch again</button>
+</div>
+<div id="writeSpeak"></div>
+<div class="ref-btns">
+<button class="tool" id="replayBtn">▶ Watch</button>
 <button class="tool" id="stepBtn">Step by step</button>
-<span class="small" id="strokeCount"></span>
-</div>
-<div class="write-board"><h2 style="margin:2px 0 4px;font-size:17px">Your turn — write it yourself</h2>
+<span class="small" id="strokeCount" style="font-size:11px"></span>
+</div></div>
+<div class="write-board">
+<div class="canvas-wrap" id="canvasWrap"><svg class="guide-svg" id="guideSvg" viewBox="0 0 109 109" preserveAspectRatio="xMidYMid meet" aria-hidden="true"></svg><canvas id="drawCanvas"></canvas></div>
 <div class="tool-row">
-<button class="tool active" data-tool="pen">🖊️ Pen</button>
-<button class="tool" data-tool="pencil">✏️ Pencil</button>
-<button class="tool" data-tool="eraser">🧽 Eraser</button>
-<button class="tool" id="undoBtn">↩️ Undo</button>
-<button class="tool" id="clearBtn">🗑️ Clear</button>
+<button class="tool icon active" data-tool="pen" title="Pen" aria-label="Pen">🖊️</button>
+<button class="tool icon" data-tool="pencil" title="Pencil" aria-label="Pencil">✏️</button>
+<button class="tool icon" data-tool="eraser" title="Eraser" aria-label="Eraser">🧽</button>
+<button class="tool icon" id="undoBtn" title="Undo" aria-label="Undo">↩️</button>
+<button class="tool icon" id="clearBtn" title="Clear" aria-label="Clear">🗑️</button>
+<span class="brush-label">Thin</span><input type="range" id="brush" min="2" max="22" value="7" aria-label="Brush size"><span class="brush-label">Bold</span>
 </div>
-<div class="tool-row" id="colors"></div>
-<div class="tool-row"><span class="small">Brush size</span><input type="range" id="brush" min="2" max="22" value="7"></div>
-<div class="canvas-wrap" id="canvasWrap"><canvas id="drawCanvas"></canvas></div>
-<p class="small">The board is blank on purpose — no tracing. Look at the pattern, then write from memory.</p>
-<button class="btn" id="checkBtn">✅ Check my writing</button>
+<div class="tool-row"><div class="tool-row" id="colors" style="margin:0"></div>
+<button class="check-btn" id="checkBtn">✅ Check</button></div>
 <div class="check-result" id="checkResult"><span id="checkText"></span><div class="check-bar"><i id="checkBar"></i></div></div>
+</div></div>
+<div class="mode-sheet" id="modeSheet"><div class="mode-card">
+<div class="big-char" id="modeChar"></div>
+<h3 id="modeTitle">How do you want to write it?</h3>
+<button class="mode-opt" id="optTrace"><b>✏️ Trace over the letter</b><span>The letter stays lightly on the board — write over it. Easier, good for first tries.</span></button>
+<button class="mode-opt" id="optBlank"><b>📄 Try on blank page</b><span>Blank board — watch the pattern above, then write from memory.</span></button>
+<button class="mode-cancel" id="optCancel">Cancel</button>
 </div></div>
 </section>
 </main>
