@@ -421,8 +421,8 @@ window.addEventListener('resize',()=>{if(document.getElementById('writePage').cl
 
 /* ---------- Check: shape matching with percentage ---------- */
 function resetCheck(){
-  const w=document.getElementById('canvasWrap');if(w)w.classList.remove('good','bad');
   const r=document.getElementById('checkResult');if(r)r.className='check-result';
+  const bar=document.getElementById('checkBar');if(bar)bar.style.width='0';
 }
 function maskFromCanvas(srcCanvas){
   const N=72,c=document.createElement('canvas');c.width=N;c.height=N;
@@ -483,7 +483,7 @@ function shapeScore(user0,target){
      few small shifts so a slightly misplaced letter still matches. A stroke
      counts as matching if it lands within a few pixels of the target
      (tolerance F1), blended with overall shape distance. A wobbly letter
-     scores high; a completely different shape (circle for square) is red. */
+     scores high; a completely different shape (circle for square) scores low. */
   const N=72,user=dilateMask(user0,N);
   const dt=distField(target,N),du=distField(user,N);
   let ct=0;for(let i=0;i<N*N;i++)if(target[i])ct++;
@@ -522,24 +522,22 @@ function shapeScore(user0,target){
   return Math.max(0,Math.min(98,pct));
 }
 document.getElementById('checkBtn').onclick=()=>{
-  const wrap=document.getElementById('canvasWrap');
+  /* Tabish's rule: no right/wrong verdict and no red/green outline.
+     Only show how many percent correct it looks, in neutral colours. */
   const res=document.getElementById('checkResult'),txt=document.getElementById('checkText'),bar=document.getElementById('checkBar');
   const user=maskFromCanvas(canvas);
-  if(!user){res.className='check-result bad';txt.textContent='Write the letter on the board first, then press Check.';
-    bar.style.width='0';wrap.classList.remove('good');wrap.classList.add('bad');return}
+  if(!user){res.className='check-result show';txt.textContent='Write the letter on the board first, then press Check.';
+    bar.style.width='0';return}
   const pct=shapeScore(user,targetMask());
-  const good=pct>=60;
-  wrap.classList.toggle('good',good);wrap.classList.toggle('bad',!good);
-  res.className='check-result '+(good?'good':'bad');
-  const msg=pct>=85?'Excellent! Beautiful writing.':
-    pct>=70?'Great job! That looks right.':
-    pct>=60?'Good! Close enough — real handwriting is never perfect.':
-    pct>=45?'Almost there! Watch the pattern once more and try again.':
-    'That shape is quite different. Watch the strokes slowly, then try again.';
-  txt.textContent=(good?'✅ ':'💪 ')+pct+'% correct — '+msg;
+  res.className='check-result show';
+  const msg=pct>=85?'Beautiful writing — keep going!':
+    pct>=70?'Lovely work — keep practising!':
+    pct>=55?'Nice try — real handwriting is never perfect.':
+    pct>=40?'Good effort — watch the pattern once more and try again.':
+    'Keep going — watch the strokes slowly, then try again.';
+  txt.textContent='Looks about '+pct+'% correct — '+msg;
   if(typeof window.recordWriteCheck==='function')window.recordWriteCheck(pct);
-  bar.style.background=good?'#58cc02':'#e63946';bar.style.width=pct+'%';
-  if(good&&typeof tone==='function')tone([784,988,1175],.16);
+  bar.style.background='#1cb0f6';bar.style.width=pct+'%';
 };
 
 renderWriteCats();renderWritePick();selectWrite(writeItem,false);

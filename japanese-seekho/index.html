@@ -102,13 +102,8 @@ ul{margin:6px 0;padding-left:20px;line-height:1.55}
 .canvas-wrap{position:relative;width:100%;aspect-ratio:1/1;background:#fffdf7;border:2px dashed #f1d9b8;border-radius:16px;overflow:hidden;touch-action:none}
 .canvas-wrap canvas{position:absolute;inset:0;width:100%;height:100%}
 input[type=range]{flex:1;min-width:90px}
-.canvas-wrap.good{border:4px solid #58cc02;box-shadow:0 0 0 4px rgba(88,204,2,.35)}
-.canvas-wrap.bad{border:4px solid #e63946;box-shadow:0 0 0 4px rgba(230,57,70,.35)}
-.canvas-wrap.good canvas{filter:drop-shadow(2px 0 0 #58cc02) drop-shadow(-2px 0 0 #58cc02) drop-shadow(0 2px 0 #58cc02) drop-shadow(0 -2px 0 #58cc02)}
-.canvas-wrap.bad canvas{filter:drop-shadow(2px 0 0 #e63946) drop-shadow(-2px 0 0 #e63946) drop-shadow(0 2px 0 #e63946) drop-shadow(0 -2px 0 #e63946)}
 .check-result{display:none;margin-top:12px;padding:14px;border-radius:14px;font-size:17px;font-weight:700;text-align:center}
-.check-result.good{display:block;background:#e8f9d8;color:#2f7a00;border:2px solid #58cc02}
-.check-result.bad{display:block;background:#ffe3e6;color:#a4132c;border:2px solid #e63946}
+.check-result.show{display:block;background:#eaf6fe;color:#145a7a;border:2px solid #1cb0f6}
 .check-bar{height:14px;background:#eee;border-radius:8px;overflow:hidden;margin-top:8px}
 .check-bar i{display:block;height:100%;width:0;border-radius:8px;transition:width .5s}
 
@@ -159,8 +154,8 @@ input[type=range]{flex:1;min-width:90px}
 .write-page .swatch{width:22px;height:22px;border-width:2px;flex:none}
 .write-page input[type=range]{min-width:56px;flex:1;height:22px}
 .write-page .brush-label{font-size:11px;color:#888;font-weight:700;white-space:nowrap}
-.write-page .check-btn{margin-left:auto;background:#58cc02;color:#fff;border:0;border-radius:10px;padding:7px 14px;font-weight:800;font-size:14px;cursor:pointer;box-shadow:0 3px 0 #46a302;white-space:nowrap}
-.write-page .check-btn:active{transform:translateY(2px);box-shadow:0 1px 0 #46a302}
+.write-page .check-btn{margin-left:auto;background:#1cb0f6;color:#fff;border:0;border-radius:10px;padding:7px 14px;font-weight:800;font-size:14px;cursor:pointer;box-shadow:0 3px 0 #1899d6;white-space:nowrap}
+.write-page .check-btn:active{transform:translateY(2px);box-shadow:0 1px 0 #1899d6}
 .write-page .check-result{margin-top:5px;padding:6px 8px;font-size:14px;border-radius:10px}
 .write-page .check-bar{height:8px;margin-top:4px}
 .guide-svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;display:none}
