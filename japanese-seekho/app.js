@@ -44,6 +44,23 @@ window.recordWriteCheck=function(pct){
   if(pct>=62){S.xp+=5;if(origSave)origSave()}
   syncProfile();renderProfileCard();
 };
+window.recordQuizAnswer=function(right){
+  if(!current)return;
+  current.quizTotal=(current.quizTotal||0)+1;
+  if(right)current.quizCorrect=(current.quizCorrect||0)+1;
+  syncProfile();
+};
+/* Wrap the Play quiz answer() so quiz perfection is tracked per user */
+if(typeof window.answer==='function'){
+  var origAnswer=window.answer;
+  window.answer=function(btn,choice){
+    try{
+      var q=(typeof quiz!=='undefined'&&quiz&&quiz.qs)?quiz.qs[quiz.i]:null;
+      if(q)window.recordQuizAnswer(choice===q.item[2]);
+    }catch(e){}
+    return origAnswer(btn,choice);
+  };
+}
 /* Time tracking: count active seconds while app is visible */
 setInterval(function(){
   if(!current||document.hidden)return;
@@ -143,7 +160,7 @@ function finishOnboard(){
     id:'JS-'+Math.random().toString(36).slice(2,7).toUpperCase(),
     name:draft.name,age:draft.age,birthHash:draft.birthHash,
     createdAt:new Date().toISOString(),lastActive:new Date().toISOString(),
-    totalSeconds:0,xp:0,level:1,lessonsDone:0,writeChecks:0,writeAvg:0,writeBest:0,streak:0,
+    totalSeconds:0,xp:0,level:1,lessonsDone:0,writeChecks:0,writeAvg:0,writeBest:0,streak:0,quizCorrect:0,quizTotal:0,
     answers:draft.answers,progress:null
   };
   profiles.push(p);storeProfiles(profiles);
@@ -301,6 +318,7 @@ function showMini(){
       c.querySelectorAll('.mini-opt').forEach(function(x){
         x.disabled=true;if(x.dataset.meaning===q.item[2])x.classList.add('right');
       });
+      window.recordQuizAnswer(right);
       if(right){mini.score++;tone([880,1318],.2)}else{b.classList.add('wrong');tone([220,155],.25,'triangle',.18)}
       setTimeout(function(){var sp=c.querySelector('.speak');if(sp)speak(q.item[0],q.item[1],sp)},350);
       setTimeout(function(){mini.i++;showMini()},1600);

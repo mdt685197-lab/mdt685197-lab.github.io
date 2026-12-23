@@ -23,7 +23,6 @@
   .notice.ok{background:#e8f9d8;border-color:#58cc02;color:#2f6b00}
   .notice.err{background:#ffe3e6;border-color:#e63946;color:#8f1220}
   .muted{color:#777;font-size:13px}
-  /* PIN screen */
   .pin-box{max-width:420px;margin:36px auto 0;text-align:center}
   .pin-box .lock-emoji{font-size:44px;line-height:1;margin-bottom:8px}
   .pin-box label{display:block;text-align:left;font-weight:700;font-size:14px;margin:14px 0 6px}
@@ -32,39 +31,52 @@
   .btn{display:block;width:100%;padding:14px;border:none;border-radius:14px;background:#58cc02;color:#fff;font-size:16px;font-weight:700;box-shadow:0 4px 0 #46a302;cursor:pointer;margin-top:16px}
   .btn:active{transform:translateY(2px);box-shadow:0 2px 0 #46a302}
   .btn.red{background:#e63946;box-shadow:0 4px 0 #b02334}
-  .btn.red:active{box-shadow:0 2px 0 #b02334}
   .btn:disabled{opacity:.55;cursor:default}
   .error{display:none;background:#ffe3e6;border:2px solid #e63946;color:#a4132c;border-radius:12px;padding:10px 12px;font-size:14px;font-weight:600;margin-top:14px}
   .error.show{display:block}
-  /* Overview */
+  /* Clickable overview cards */
   .overview{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-bottom:14px}
-  .stat{background:#fff;border:2px solid #f3e2d3;border-radius:18px;padding:16px 14px;text-align:center;box-shadow:0 3px 10px rgba(120,60,20,.06)}
+  .stat{display:block;width:100%;font:inherit;color:inherit;background:#fff;border:2px solid #f3e2d3;border-radius:18px;padding:16px 14px;text-align:center;box-shadow:0 3px 10px rgba(120,60,20,.06);cursor:pointer;position:relative;transition:border-color .15s,transform .1s}
+  .stat:hover,.stat:focus{border-color:#58cc02;outline:none}
+  .stat:active{transform:translateY(2px)}
   .stat .num{font-size:28px;font-weight:800;color:#e63946;line-height:1.15;word-break:break-word}
   .stat.green .num{color:#46a302}
   .stat .lbl{font-size:13px;font-weight:700;color:#666;margin-top:4px}
-  /* Users list */
+  .stat .tap{display:block;font-size:11px;font-weight:800;color:#46a302;margin-top:8px;letter-spacing:.3px}
+  .hint{font-size:13px;color:#888;margin:0 2px 12px;font-weight:600}
+  /* Users / rows */
   .search{width:100%;padding:12px 14px;border:2px solid #e5d5c3;border-radius:14px;font-size:15px;background:#fffdf9;color:#222;margin-bottom:12px}
   .search:focus{outline:none;border-color:#58cc02}
   .user{display:block;width:100%;text-align:left;background:#fffdf9;border:2px solid #f3e2d3;border-radius:16px;padding:14px;margin-bottom:10px;cursor:pointer;font:inherit;color:inherit}
   .user:hover,.user:focus{border-color:#58cc02;outline:none}
-  .user.selected{border-color:#e63946;background:#fff5f5}
+  .user:active{transform:translateY(1px)}
   .user .top{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
   .avatar{width:42px;height:42px;border-radius:50%;background:#e63946;color:#fff;font-weight:800;font-size:18px;display:flex;align-items:center;justify-content:center;flex:none}
   .user .name{font-size:17px;font-weight:800;flex:1;min-width:120px;word-break:break-word}
   .badge{background:#d7ffb8;color:#2f6b00;border-radius:999px;padding:3px 10px;font-size:12px;font-weight:800;white-space:nowrap}
   .badge.today{background:#58cc02;color:#fff}
+  .badge.rank{background:#e63946;color:#fff;font-size:14px;padding:5px 12px}
+  .badge.rank.gold{background:#f2b705;color:#5c4300}
   .uid{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:11px;color:#999;word-break:break-all;margin-top:2px}
   .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px 14px;margin-top:12px}
   .grid .cell{font-size:14px}
   .grid .k{display:block;font-size:11px;font-weight:800;letter-spacing:.4px;text-transform:uppercase;color:#999}
   .grid .v{font-weight:700}
-  /* Detail */
+  .chev{color:#bbb;font-size:20px;font-weight:800;flex:none}
+  /* Detail page */
+  .backbtn{display:inline-flex;align-items:center;gap:6px;border:2px solid #f3e2d3;background:#fff;color:#e63946;border-radius:12px;padding:10px 16px;font-size:15px;font-weight:800;cursor:pointer;margin-bottom:14px;font-family:inherit}
+  .backbtn:active{transform:translateY(1px)}
+  .page-title{font-size:24px;font-weight:800;margin:0 0 4px}
+  .page-sub{color:#777;font-size:14px;margin:0 0 16px}
+  .profile-head{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-bottom:6px}
+  .profile-head .avatar{width:64px;height:64px;font-size:28px}
+  .profile-head .pname{font-size:26px;font-weight:800;word-break:break-word}
   .answers{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px}
   .answer{background:#fff8f0;border:2px solid #f3e2d3;border-radius:14px;padding:12px}
   .answer .k{display:block;font-size:11px;font-weight:800;letter-spacing:.4px;text-transform:uppercase;color:#e63946;margin-bottom:4px}
   .answer .v{font-size:15px;font-weight:600;word-break:break-word;white-space:pre-wrap}
   .bar-row{margin:12px 0}
-  .bar-row .bar-lbl{display:flex;justify-content:space-between;font-size:14px;font-weight:700;margin-bottom:5px}
+  .bar-row .bar-lbl{display:flex;justify-content:space-between;gap:10px;font-size:14px;font-weight:700;margin-bottom:5px}
   .bar{height:16px;background:#f0e2d2;border-radius:999px;overflow:hidden}
   .bar>div{height:100%;background:#58cc02;border-radius:999px;width:0;transition:width .4s ease}
   .bar.red>div{background:#e63946}
@@ -77,6 +89,7 @@
     .overview{grid-template-columns:1fr 1fr}
     .stat .num{font-size:23px}
     header h1{font-size:18px}
+    .page-title{font-size:21px}
   }
 </style>
 </head>
@@ -120,31 +133,35 @@
     </p>
   </section>
 
-  <!-- Dashboard (rendered only after PIN unlock) -->
+  <!-- Dashboard home (rendered only after PIN unlock) -->
   <section id="dashboard" hidden>
     <div class="notice" id="dataNotice"></div>
 
-    <div class="overview" id="overview"></div>
+    <div id="homeView">
+      <p class="hint">Tap any card to open its full detail page.</p>
+      <div class="overview" id="overview"></div>
 
-    <div class="card">
-      <h2>Users</h2>
-      <input class="search" id="searchInput" type="search" placeholder="Search by name or ID&hellip;" aria-label="Search users by name or ID">
-      <div id="usersList"></div>
-      <div id="emptyState" class="empty" hidden>
-        <div class="big" aria-hidden="true">&#127891;</div>
-        <h2>No users yet on this device</h2>
-        <p>When someone creates their ID in the Japanese Seekho app
-           <strong>on this device</strong>, their progress will appear here.</p>
-        <p>Users on other phones will not show up here until a free database
-           backend is connected — this page cannot see inside other phones.</p>
+      <div class="card">
+        <h2>Users</h2>
+        <p class="hint">Tap a user to open their full profile page.</p>
+        <input class="search" id="searchInput" type="search" placeholder="Search by name or ID&hellip;" aria-label="Search users by name or ID">
+        <div id="usersList"></div>
+        <div id="emptyState" class="empty" hidden>
+          <div class="big" aria-hidden="true">&#127891;</div>
+          <h2>No users yet on this device</h2>
+          <p>When someone creates their ID in the Japanese Seekho app
+             <strong>on this device</strong>, their progress will appear here.</p>
+          <p>Users on other phones will not show up here until a free database
+             backend is connected — this page cannot see inside other phones.</p>
+        </div>
+        <p class="muted" id="noMatch" hidden>No users match your search.</p>
       </div>
-      <p class="muted" id="noMatch" hidden>No users match your search.</p>
     </div>
 
-    <div class="card" id="detailCard" hidden>
-      <h2 id="detailTitle">User details</h2>
+    <!-- Detail page: rankings / lists / user profile, one page at a time -->
+    <div id="detailView" hidden>
+      <button class="backbtn" id="backBtn" type="button">&#8592; Back</button>
       <div id="detailBody"></div>
-      <button class="btn red" id="closeDetailBtn" type="button">Close details</button>
     </div>
   </section>
 </main>
@@ -163,7 +180,9 @@
  * in the same shape the app stores locally:
  *   [{id, name, createdAt, lastActive, totalSeconds, xp, level,
  *     lessonsDone, writeChecks, writeAvg, writeBest, streak,
+ *     quizCorrect, quizTotal,
  *     answers:{interest, country, dream, why}}]
+ * Birthday is never part of this shape and is never shown here.
  * If anonKey is set, it is sent as: Authorization: Bearer <anonKey>
  * ------------------------------------------------------------------ */
 var BACKEND = { url: '', anonKey: '' };
@@ -173,7 +192,6 @@ var PIN_HASH_KEY = 'jseekho_owner_pin_hash';
 var TOTAL_LESSONS = (typeof COURSE_UNITS!=='undefined')?COURSE_UNITS.reduce(function(a,u){return a+u.lessons.length},0):14;
 
 var profiles = [];
-var selectedId = null;
 var unlocked = false;
 
 /* ---------------- helpers ---------------- */
@@ -236,6 +254,51 @@ function lastActiveLabel(iso) {
 
 function pct(v) {
   return Math.max(0, Math.min(100, Math.round(num(v))));
+}
+
+/* Quiz perfection % — null when no quiz data has been tracked yet. */
+function quizPct(p) {
+  if (num(p.quizTotal) > 0) return pct((num(p.quizCorrect) / num(p.quizTotal)) * 100);
+  if (p.quizAccuracy != null && p.quizAccuracy !== '') return pct(p.quizAccuracy);
+  if (p.quizAvg != null && p.quizAvg !== '') return pct(p.quizAvg);
+  return null;
+}
+
+function writingLabel(p) {
+  return num(p.writeChecks) > 0 ? pct(p.writeAvg) + '% / ' + pct(p.writeBest) + '%' : 'No checks yet';
+}
+
+function quizLabel(p) {
+  var q = quizPct(p);
+  if (q === null) return 'Not tracked yet';
+  return num(p.quizTotal) > 0
+    ? q + '% (' + num(p.quizCorrect) + '/' + num(p.quizTotal) + ' correct)'
+    : q + '%';
+}
+
+/* Rank order: most XP first, then lessons, then writing average. */
+function rankedProfiles() {
+  return profiles.slice().sort(function (a, b) {
+    return (num(b.xp) - num(a.xp)) ||
+           (num(b.lessonsDone) - num(a.lessonsDone)) ||
+           (num(b.writeAvg) - num(a.writeAvg)) ||
+           String(a.name || '').localeCompare(String(b.name || ''));
+  });
+}
+
+function rankOf(p) {
+  var ranked = rankedProfiles();
+  for (var i = 0; i < ranked.length; i++) {
+    if (String(ranked[i].id) === String(p.id)) return i + 1;
+  }
+  return null;
+}
+
+function findProfile(id) {
+  for (var i = 0; i < profiles.length; i++) {
+    if (String(profiles[i].id) === String(id)) return profiles[i];
+  }
+  return null;
 }
 
 /* ---------------- owner PIN ---------------- */
@@ -334,14 +397,15 @@ function unlock() {
 function lock() {
   unlocked = false;
   profiles = [];
-  selectedId = null;
   $('dashboard').hidden = true;
   $('lockBtn').hidden = true;
   $('refreshBtn').hidden = true;
   $('overview').innerHTML = '';
   $('usersList').innerHTML = '';
-  $('detailCard').hidden = true;
   $('detailBody').innerHTML = '';
+  $('detailView').hidden = true;
+  $('homeView').hidden = false;
+  if (location.hash) history.replaceState(null, '', location.pathname + location.search);
   $('pinScreen').hidden = false;
   renderPinScreen();
   $('pinInput').focus();
@@ -396,87 +460,59 @@ function loadData() {
     });
 }
 
-/* ---------------- rendering ---------------- */
+/* ---------------- navigation (one detail page at a time) ---------------- */
 
-function sortedProfiles() {
-  return profiles.slice().sort(function (a, b) {
-    return new Date(b.lastActive || 0) - new Date(a.lastActive || 0);
-  });
+function navigate(route) {
+  var target = '#/' + route;
+  if (location.hash === target) renderRoute();
+  else location.hash = target;
 }
 
-function renderOverview() {
-  var total = profiles.length;
-  var activeToday = profiles.filter(function (p) { return isToday(p.lastActive); }).length;
-  var totalSeconds = profiles.reduce(function (sum, p) { return sum + num(p.totalSeconds); }, 0);
-  var avgLevel = total
-    ? (profiles.reduce(function (sum, p) { return sum + num(p.level); }, 0) / total)
-    : 0;
-  var writers = profiles.filter(function (p) { return num(p.writeChecks) > 0; });
-  var avgWrite = writers.length
-    ? Math.round(writers.reduce(function (sum, p) { return sum + num(p.writeAvg); }, 0) / writers.length)
-    : null;
-
-  var cards = [
-    { num: String(total), lbl: 'Total users', green: false },
-    { num: String(activeToday), lbl: 'Active today', green: true },
-    { num: fmtDuration(totalSeconds), lbl: 'Total learning time', green: false },
-    { num: total ? avgLevel.toFixed(1) : '—', lbl: 'Average level', green: true },
-    { num: avgWrite === null ? '—' : avgWrite + '%', lbl: 'Average writing score', green: false }
-  ];
-  $('overview').innerHTML = cards.map(function (c) {
-    return '<div class="stat' + (c.green ? ' green' : '') + '">' +
-      '<div class="num">' + esc(c.num) + '</div>' +
-      '<div class="lbl">' + esc(c.lbl) + '</div></div>';
-  }).join('');
+function currentRoute() {
+  var h = location.hash.replace(/^#\/?/, '');
+  return h ? h.split('/') : [];
 }
+
+function renderRoute() {
+  if (!unlocked) return;
+  var parts = currentRoute();
+  var page = parts[0] || '';
+
+  if (!page) {
+    $('detailView').hidden = true;
+    $('homeView').hidden = false;
+    $('detailBody').innerHTML = '';
+    renderOverview();
+    renderUsers();
+    return;
+  }
+
+  var html = null;
+  if (page === 'rankings') html = rankingsPage();
+  else if (page === 'users') html = usersPage();
+  else if (page === 'active-today') html = activeTodayPage();
+  else if (page === 'learning-time') html = learningTimePage();
+  else if (page === 'levels') html = levelsPage();
+  else if (page === 'writing') html = writingPage();
+  else if (page === 'user' && parts[1]) html = userProfilePage(decodeURIComponent(parts.slice(1).join('/')));
+
+  if (html === null) { navigate(''); return; }
+  $('homeView').hidden = true;
+  $('detailView').hidden = false;
+  $('detailBody').innerHTML = html;
+  bindUserRows($('detailBody'));
+  window.scrollTo(0, 0);
+}
+
+function render() {
+  renderRoute();
+}
+
+/* ---------------- shared pieces ---------------- */
 
 function cell(k, v) {
   return '<div class="cell"><span class="k">' + esc(k) + '</span>' +
     '<span class="v">' + esc(v) + '</span></div>';
-}
-
-function renderUsers() {
-  var q = $('searchInput').value.trim().toLowerCase();
-  var list = sortedProfiles().filter(function (p) {
-    if (!q) return true;
-    return String(p.name || '').toLowerCase().indexOf(q) !== -1 ||
-           String(p.id || '').toLowerCase().indexOf(q) !== -1;
-  });
-
-  $('emptyState').hidden = profiles.length !== 0;
-  $('noMatch').hidden = !(profiles.length > 0 && list.length === 0);
-  $('searchInput').hidden = profiles.length === 0;
-
-  $('usersList').innerHTML = list.map(function (p) {
-    var name = p.name || 'Unnamed user';
-    var initial = String(name).trim().charAt(0).toUpperCase() || '?';
-    var today = isToday(p.lastActive);
-    return '<button type="button" class="user' + (p.id === selectedId ? ' selected' : '') +
-      '" data-user-id="' + esc(p.id) + '">' +
-      '<span class="top">' +
-        '<span class="avatar" aria-hidden="true">' + esc(initial) + '</span>' +
-        '<span class="name">' + esc(name) + '</span>' +
-        '<span class="badge' + (today ? ' today' : '') + '">' +
-          (today ? 'Active today' : 'Level ' + esc(num(p.level))) + '</span>' +
-      '</span>' +
-      '<span class="uid">ID: ' + esc(p.id || '—') + '</span>' +
-      '<span class="grid">' +
-        cell('Joined', fmtDate(p.createdAt)) +
-        cell('Last active', lastActiveLabel(p.lastActive)) +
-        cell('Time spent', fmtDuration(p.totalSeconds)) +
-        cell('Level / XP', 'Level ' + num(p.level) + ' · ' + num(p.xp) + ' XP') +
-        cell('Lessons done', String(num(p.lessonsDone))) +
-        cell('Writing avg / best',
-             num(p.writeChecks) > 0
-               ? pct(p.writeAvg) + '% / ' + pct(p.writeBest) + '%'
-               : 'No checks yet') +
-      '</span>' +
-    '</button>';
-  }).join('');
-
-  Array.prototype.forEach.call($('usersList').querySelectorAll('[data-user-id]'), function (el) {
-    el.addEventListener('click', function () { showDetail(el.getAttribute('data-user-id')); });
-  });
 }
 
 function bar(label, percent, valueText, red) {
@@ -492,25 +528,292 @@ function answerBox(label, value) {
     '<span class="v">' + esc(v) + '</span></div>';
 }
 
-function showDetail(id) {
-  var p = null;
-  for (var i = 0; i < profiles.length; i++) {
-    if (String(profiles[i].id) === String(id)) { p = profiles[i]; break; }
+function emptyPage(title, sub, message) {
+  return '<h2 class="page-title">' + esc(title) + '</h2>' +
+    '<p class="page-sub">' + esc(sub) + '</p>' +
+    '<div class="card empty"><div class="big" aria-hidden="true">&#127891;</div>' +
+    '<p>' + esc(message) + '</p></div>';
+}
+
+/* One tappable user row. opts: {rank, badge, badgeClass, cells:[[k,v],...]} */
+function userRow(p, opts) {
+  opts = opts || {};
+  var name = p.name || 'Unnamed user';
+  var initial = String(name).trim().charAt(0).toUpperCase() || '?';
+  var badge = '';
+  if (opts.rank) {
+    badge = '<span class="badge rank' + (opts.rank === 1 ? ' gold' : '') + '">#' + opts.rank + '</span>';
+  } else if (opts.badge) {
+    badge = '<span class="badge' + (opts.badgeClass ? ' ' + opts.badgeClass : '') + '">' + esc(opts.badge) + '</span>';
   }
-  if (!p) return;
-  selectedId = p.id;
+  var cells = (opts.cells || []).map(function (c) { return cell(c[0], c[1]); }).join('');
+  return '<button type="button" class="user" data-user-id="' + esc(p.id) + '">' +
+    '<span class="top">' +
+      '<span class="avatar" aria-hidden="true">' + esc(initial) + '</span>' +
+      '<span class="name">' + esc(name) + '</span>' + badge +
+      '<span class="chev" aria-hidden="true">&#8250;</span>' +
+    '</span>' +
+    '<span class="uid">ID: ' + esc(p.id || '—') + '</span>' +
+    (cells ? '<span class="grid">' + cells + '</span>' : '') +
+  '</button>';
+}
+
+function bindUserRows(root) {
+  Array.prototype.forEach.call(root.querySelectorAll('[data-user-id]'), function (el) {
+    el.addEventListener('click', function () {
+      navigate('user/' + encodeURIComponent(el.getAttribute('data-user-id')));
+    });
+  });
+}
+
+function defaultCells(p) {
+  return [
+    ['Joined', fmtDate(p.createdAt)],
+    ['Last active', lastActiveLabel(p.lastActive)],
+    ['Time spent', fmtDuration(p.totalSeconds)],
+    ['Level / XP', 'Level ' + num(p.level) + ' · ' + num(p.xp) + ' XP'],
+    ['Lessons done', String(num(p.lessonsDone))],
+    ['Writing avg / best', writingLabel(p)]
+  ];
+}
+
+/* ---------------- home ---------------- */
+
+function renderOverview() {
+  var total = profiles.length;
+  var activeToday = profiles.filter(function (p) { return isToday(p.lastActive); }).length;
+  var totalSeconds = profiles.reduce(function (sum, p) { return sum + num(p.totalSeconds); }, 0);
+  var avgLevel = total
+    ? (profiles.reduce(function (sum, p) { return sum + num(p.level); }, 0) / total)
+    : 0;
+  var writers = profiles.filter(function (p) { return num(p.writeChecks) > 0; });
+  var avgWrite = writers.length
+    ? Math.round(writers.reduce(function (sum, p) { return sum + num(p.writeAvg); }, 0) / writers.length)
+    : null;
+  var top = rankedProfiles()[0];
+
+  var cards = [
+    { num: String(total), lbl: 'Total users', green: false, route: 'users' },
+    { num: String(activeToday), lbl: 'Active today', green: true, route: 'active-today' },
+    { num: fmtDuration(totalSeconds), lbl: 'Total learning time', green: false, route: 'learning-time' },
+    { num: total ? avgLevel.toFixed(1) : '—', lbl: 'Average level', green: true, route: 'levels' },
+    { num: avgWrite === null ? '—' : avgWrite + '%', lbl: 'Average writing score', green: false, route: 'writing' },
+    { num: top ? '#1 ' + (top.name || 'Unnamed user') : '—', lbl: 'Rankings', green: true, route: 'rankings' }
+  ];
+  $('overview').innerHTML = cards.map(function (c) {
+    return '<button type="button" class="stat' + (c.green ? ' green' : '') +
+      '" data-route="' + c.route + '" aria-label="Open ' + esc(c.lbl) + ' details">' +
+      '<span class="num">' + esc(c.num) + '</span>' +
+      '<span class="lbl" style="display:block">' + esc(c.lbl) + '</span>' +
+      '<span class="tap">Tap to open &#8250;</span></button>';
+  }).join('');
+
+  Array.prototype.forEach.call($('overview').querySelectorAll('[data-route]'), function (el) {
+    el.addEventListener('click', function () { navigate(el.getAttribute('data-route')); });
+  });
+}
+
+function renderUsers() {
+  var q = $('searchInput').value.trim().toLowerCase();
+  var list = profiles.slice()
+    .sort(function (a, b) { return new Date(b.lastActive || 0) - new Date(a.lastActive || 0); })
+    .filter(function (p) {
+      if (!q) return true;
+      return String(p.name || '').toLowerCase().indexOf(q) !== -1 ||
+             String(p.id || '').toLowerCase().indexOf(q) !== -1;
+    });
+
+  $('emptyState').hidden = profiles.length !== 0;
+  $('noMatch').hidden = !(profiles.length > 0 && list.length === 0);
+  $('searchInput').hidden = profiles.length === 0;
+
+  $('usersList').innerHTML = list.map(function (p) {
+    var today = isToday(p.lastActive);
+    return userRow(p, {
+      badge: today ? 'Active today' : 'Level ' + num(p.level),
+      badgeClass: today ? 'today' : '',
+      cells: defaultCells(p)
+    });
+  }).join('');
+  bindUserRows($('usersList'));
+}
+
+/* ---------------- detail pages ---------------- */
+
+function rankingsPage() {
+  if (!profiles.length) {
+    return emptyPage('Rankings', 'Who is at which rank',
+      'No users yet on this device. Rankings will appear here when users create their ID in the app on this device.');
+  }
+  var rows = rankedProfiles().map(function (p, i) {
+    return userRow(p, {
+      rank: i + 1,
+      cells: [
+        ['Level / XP', 'Level ' + num(p.level) + ' · ' + num(p.xp) + ' XP'],
+        ['Lessons done', String(num(p.lessonsDone))],
+        ['Writing avg / best', writingLabel(p)],
+        ['Quiz perfection', quizLabel(p)],
+        ['Time spent', fmtDuration(p.totalSeconds)],
+        ['Last active', lastActiveLabel(p.lastActive)]
+      ]
+    });
+  }).join('');
+  return '<h2 class="page-title">&#127942; Rankings</h2>' +
+    '<p class="page-sub">Every user and their rank, best first (most XP). Tap a user to open their full profile.</p>' +
+    rows;
+}
+
+function usersPage() {
+  if (!profiles.length) {
+    return emptyPage('All users', 'Every user on this device',
+      'No users yet on this device. Users will appear here when they create their ID in the app on this device.');
+  }
+  var list = profiles.slice().sort(function (a, b) {
+    return new Date(a.createdAt || 0) - new Date(b.createdAt || 0);
+  });
+  var rows = list.map(function (p) {
+    var today = isToday(p.lastActive);
+    return userRow(p, {
+      badge: 'Rank #' + rankOf(p),
+      badgeClass: today ? 'today' : '',
+      cells: defaultCells(p)
+    });
+  }).join('');
+  return '<h2 class="page-title">All users (' + profiles.length + ')</h2>' +
+    '<p class="page-sub">In the order they joined. Tap a user to open their full profile.</p>' + rows;
+}
+
+function activeTodayPage() {
+  var list = profiles.filter(function (p) { return isToday(p.lastActive); })
+    .sort(function (a, b) { return new Date(b.lastActive || 0) - new Date(a.lastActive || 0); });
+  if (!list.length) {
+    return emptyPage('Active today', 'Users who opened the app today',
+      profiles.length
+        ? 'Nobody has been active today yet on this device.'
+        : 'No users yet on this device.');
+  }
+  var rows = list.map(function (p) {
+    return userRow(p, {
+      badge: 'Rank #' + rankOf(p),
+      badgeClass: 'today',
+      cells: [
+        ['Last active', fmtDateTime(p.lastActive)],
+        ['Time spent (total)', fmtDuration(p.totalSeconds)],
+        ['Level / XP', 'Level ' + num(p.level) + ' · ' + num(p.xp) + ' XP'],
+        ['Lessons done', String(num(p.lessonsDone))]
+      ]
+    });
+  }).join('');
+  return '<h2 class="page-title">Active today (' + list.length + ')</h2>' +
+    '<p class="page-sub">Users who used the app today, most recent first. Tap a user for their full profile.</p>' + rows;
+}
+
+function learningTimePage() {
+  if (!profiles.length) {
+    return emptyPage('Learning time', 'How long each user has learned',
+      'No users yet on this device.');
+  }
+  var totalSeconds = profiles.reduce(function (sum, p) { return sum + num(p.totalSeconds); }, 0);
+  var list = profiles.slice().sort(function (a, b) { return num(b.totalSeconds) - num(a.totalSeconds); });
+  var rows = list.map(function (p, i) {
+    var share = totalSeconds ? Math.round((num(p.totalSeconds) / totalSeconds) * 100) : 0;
+    return userRow(p, {
+      rank: i + 1,
+      cells: [
+        ['Time spent', fmtDuration(p.totalSeconds)],
+        ['Share of total', share + '%'],
+        ['Level / XP', 'Level ' + num(p.level) + ' · ' + num(p.xp) + ' XP'],
+        ['Last active', lastActiveLabel(p.lastActive)]
+      ]
+    });
+  }).join('');
+  return '<h2 class="page-title">Total learning time: ' + esc(fmtDuration(totalSeconds)) + '</h2>' +
+    '<p class="page-sub">Every user by time spent learning, most first. Tap a user for their full profile.</p>' + rows;
+}
+
+function levelsPage() {
+  if (!profiles.length) {
+    return emptyPage('Levels', 'Which level each user is on',
+      'No users yet on this device.');
+  }
+  var avg = profiles.reduce(function (sum, p) { return sum + num(p.level); }, 0) / profiles.length;
+  var list = profiles.slice().sort(function (a, b) {
+    return (num(b.level) - num(a.level)) || (num(b.xp) - num(a.xp));
+  });
+  var rows = list.map(function (p, i) {
+    return userRow(p, {
+      rank: i + 1,
+      cells: [
+        ['Level', String(num(p.level))],
+        ['XP', String(num(p.xp))],
+        ['Lessons done', String(num(p.lessonsDone))],
+        ['Day streak', num(p.streak) + (num(p.streak) === 1 ? ' day' : ' days')]
+      ]
+    });
+  }).join('');
+  return '<h2 class="page-title">Average level: ' + avg.toFixed(1) + '</h2>' +
+    '<p class="page-sub">Every user by level, highest first. Tap a user for their full profile.</p>' + rows;
+}
+
+function writingPage() {
+  if (!profiles.length) {
+    return emptyPage('Writing scores', 'How perfect each user writes',
+      'No users yet on this device.');
+  }
+  var writers = profiles.filter(function (p) { return num(p.writeChecks) > 0; })
+    .sort(function (a, b) { return num(b.writeAvg) - num(a.writeAvg); });
+  var avg = writers.length
+    ? Math.round(writers.reduce(function (sum, p) { return sum + num(p.writeAvg); }, 0) / writers.length)
+    : null;
+  var rows = writers.map(function (p, i) {
+    return userRow(p, {
+      rank: i + 1,
+      cells: [
+        ['Writing average', pct(p.writeAvg) + '%'],
+        ['Writing best', pct(p.writeBest) + '%'],
+        ['Writing checks', String(num(p.writeChecks))],
+        ['Quiz perfection', quizLabel(p)]
+      ]
+    });
+  }).join('');
+  var noChecks = profiles.filter(function (p) { return num(p.writeChecks) <= 0; });
+  var noRows = noChecks.map(function (p) {
+    return userRow(p, {
+      badge: 'No checks yet',
+      cells: [['Level / XP', 'Level ' + num(p.level) + ' · ' + num(p.xp) + ' XP']]
+    });
+  }).join('');
+  return '<h2 class="page-title">Average writing score: ' + (avg === null ? '—' : avg + '%') + '</h2>' +
+    '<p class="page-sub">Every user by writing average, best first. Tap a user for their full profile.</p>' +
+    (rows || '<div class="card empty"><p>Nobody has done a writing check yet on this device.</p></div>') +
+    (noRows ? '<h3>Not tried writing yet</h3>' + noRows : '');
+}
+
+function userProfilePage(id) {
+  var p = findProfile(id);
+  if (!p) return null;
   var a = p.answers || {};
   var lessons = num(p.lessonsDone);
+  var name = p.name || 'Unnamed user';
+  var initial = String(name).trim().charAt(0).toUpperCase() || '?';
+  var q = quizPct(p);
+  var rank = rankOf(p);
 
-  $('detailTitle').textContent = (p.name || 'Unnamed user') + ' — details';
-  $('detailBody').innerHTML =
-    '<p class="uid">ID: ' + esc(p.id || '—') + '</p>' +
+  return '<div class="card">' +
+    '<div class="profile-head">' +
+      '<span class="avatar" aria-hidden="true">' + esc(initial) + '</span>' +
+      '<span><span class="pname">' + esc(name) + '</span>' +
+      '<span class="uid" style="display:block">ID: ' + esc(p.id || '—') + '</span></span>' +
+      (rank ? '<span class="badge rank' + (rank === 1 ? ' gold' : '') + '">Rank #' + rank +
+        ' of ' + profiles.length + '</span>' : '') +
+      (isToday(p.lastActive) ? '<span class="badge today">Active today</span>' : '') +
+    '</div>' +
 
     '<h3>Their answers</h3>' +
     '<div class="answers">' +
       answerBox('Interest', a.interest) +
       answerBox('Favourite country', a.country) +
-      answerBox('Dream', a.dream) +
+      answerBox('What they want to become', a.dream) +
       answerBox('Why Japanese?', a.why) +
     '</div>' +
 
@@ -518,6 +821,7 @@ function showDetail(id) {
     bar('Lessons done (of ' + TOTAL_LESSONS + '-lesson course)',
         TOTAL_LESSONS ? (lessons / TOTAL_LESSONS) * 100 : 0,
         lessons + ' / ' + TOTAL_LESSONS, false) +
+    bar('Quiz perfection', q === null ? 0 : q, quizLabel(p), false) +
     bar('Writing average', p.writeAvg,
         num(p.writeChecks) > 0 ? pct(p.writeAvg) + '%' : 'No checks yet', false) +
     bar('Writing best', p.writeBest,
@@ -525,6 +829,7 @@ function showDetail(id) {
 
     '<h3>Stats</h3>' +
     '<div class="grid">' +
+      cell('Rank', rank ? '#' + rank + ' of ' + profiles.length : '—') +
       cell('Joined', fmtDateTime(p.createdAt)) +
       cell('Last active', fmtDateTime(p.lastActive)) +
       cell('Time spent', fmtDuration(p.totalSeconds)) +
@@ -532,27 +837,12 @@ function showDetail(id) {
       cell('XP', String(num(p.xp))) +
       cell('Lessons done', String(lessons)) +
       cell('Day streak', num(p.streak) + (num(p.streak) === 1 ? ' day' : ' days')) +
+      cell('Quiz perfection', quizLabel(p)) +
       cell('Writing checks', String(num(p.writeChecks))) +
       cell('Writing average', num(p.writeChecks) > 0 ? pct(p.writeAvg) + '%' : '—') +
       cell('Writing best', num(p.writeChecks) > 0 ? pct(p.writeBest) + '%' : '—') +
-    '</div>';
-
-  $('detailCard').hidden = false;
-  renderUsers();
-  $('detailCard').scrollIntoView({ behavior: 'smooth', block: 'start' });
-}
-
-function render() {
-  renderOverview();
-  renderUsers();
-  if (selectedId !== null) {
-    var stillThere = profiles.some(function (p) { return String(p.id) === String(selectedId); });
-    if (!stillThere) {
-      selectedId = null;
-      $('detailCard').hidden = true;
-      $('detailBody').innerHTML = '';
-    }
-  }
+    '</div>' +
+  '</div>';
 }
 
 /* ---------------- wiring ---------------- */
@@ -561,12 +851,11 @@ $('pinForm').addEventListener('submit', handlePinSubmit);
 $('lockBtn').addEventListener('click', lock);
 $('refreshBtn').addEventListener('click', loadData);
 $('searchInput').addEventListener('input', renderUsers);
-$('closeDetailBtn').addEventListener('click', function () {
-  selectedId = null;
-  $('detailCard').hidden = true;
-  $('detailBody').innerHTML = '';
-  renderUsers();
+$('backBtn').addEventListener('click', function () {
+  if (currentRoute().length) history.back();
+  else navigate('');
 });
+window.addEventListener('hashchange', renderRoute);
 
 renderPinScreen();
 </script>
