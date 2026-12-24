@@ -466,7 +466,7 @@ function rowToProfile(row) {
 function mergeProfiles(remote, local) {
   var byId = {};
   remote.concat(local).forEach(function (p) {
-    if (!p || !p.id || p.id === 'JS-TEST1') return; /* JS-TEST1 = privacy test dummy */
+    if (!p || !p.id || p.id === 'JS-TEST1' || p.id === 'JS-SYNCTEST') return; /* test dummies */
     var prev = byId[p.id];
     if (!prev || new Date(p.lastActive || 0) >= new Date(prev.lastActive || 0)) byId[p.id] = p;
   });

@@ -42,7 +42,7 @@ function syncProfile(){
    sync simply retries later and never blocks learning. */
 var CLOUD={url:'https://wmyaubznspvuirrfndiv.supabase.co',
   key:'sb_publishable_pwLHecEcLMTr-O5TZeOUTg_JyQMSpNn'};
-var cloudTimer=null,cloudLast=0,cloudDirty=false,cloudSecretCache={};
+var cloudTimer=null,cloudRetryTimer=null,cloudLast=0,cloudDirty=false,cloudSecretCache={};
 function cloudPayload(p){
   return {id:p.id,name:p.name,answers:p.answers||{},
     createdAt:p.createdAt,lastActive:p.lastActive,
@@ -51,22 +51,59 @@ function cloudPayload(p){
     writeChecks:p.writeChecks||0,writeAvg:p.writeAvg||0,writeBest:p.writeBest||0,
     quizCorrect:p.quizCorrect||0,quizTotal:p.quizTotal||0};
 }
-function cloudSyncNow(keepalive){
-  if(!current||!current.birthHash)return;
-  var p=current;
-  var secretP=cloudSecretCache[p.id]
-    ?Promise.resolve(cloudSecretCache[p.id])
-    :sha256('jseekho-secret|'+p.birthHash).then(function(h){cloudSecretCache[p.id]=h;return h});
-  secretP.then(function(secret){
+function cloudSecretFor(p){
+  if(cloudSecretCache[p.id])return Promise.resolve(cloudSecretCache[p.id]);
+  /* Old profiles made before birthHash existed must still sync:
+     give them a random device secret, kept only on this phone. */
+  if(!p.birthHash&&!p.cloudSecret){
+    p.cloudSecret='cs-'+Math.random().toString(36).slice(2)+Math.random().toString(36).slice(2);
+    var i=profiles.findIndex(function(x){return x.id===p.id});
+    if(i>=0)profiles[i]=p;
+    storeProfiles(profiles);
+  }
+  return sha256('jseekho-secret|'+(p.birthHash||p.cloudSecret)).then(function(h){
+    cloudSecretCache[p.id]=h;return h;
+  });
+}
+function cloudSyncProfile(p,keepalive){
+  if(!p||!p.id)return Promise.resolve(false);
+  return cloudSecretFor(p).then(function(secret){
     return fetch(CLOUD.url+'/rest/v1/rpc/js_upsert_user',{
       method:'POST',keepalive:!!keepalive,
       headers:{'apikey':CLOUD.key,'Authorization':'Bearer '+CLOUD.key,'Content-Type':'application/json'},
       body:JSON.stringify({p_id:p.id,p_secret_hash:secret,p_name:p.name,p_data:cloudPayload(p)})
     });
   }).then(function(res){
-    if(res&&res.ok){cloudDirty=false;cloudLast=Date.now()}
-    else cloudDirty=true;
-  }).catch(function(){cloudDirty=true});
+    if(!res||!res.ok)throw new Error('sync failed');
+    return res.json();
+  }).then(function(ok){
+    /* ok=false means the database rejected the secret for this ID;
+       retrying the same secret can never succeed, so stop. */
+    return ok===false?'rejected':true;
+  }).catch(function(){return false});
+}
+function cloudRetryLater(){
+  if(cloudRetryTimer)return;
+  cloudRetryTimer=setTimeout(function(){
+    cloudRetryTimer=null;
+    if(cloudDirty)cloudSyncNow(false);
+  },30000);
+}
+function cloudSyncNow(keepalive){
+  if(!current)return;
+  cloudSyncProfile(current,keepalive).then(function(ok){
+    if(ok){cloudDirty=false;cloudLast=Date.now()}
+    else{cloudDirty=true;cloudRetryLater()}
+  }); /* ok='rejected' par bhi dirty band, retry nahi */
+}
+/* App khulte hi is phone ke SAARE purane profiles ek baar sync karo,
+   taaki database judne se pehle join hua dost bhi dashboard mein aaye,
+   chahe wo kuch kare ya na kare, aur chahe current ID pointer kho gaya ho. */
+function cloudSyncAllProfiles(){
+  profiles.forEach(function(p){
+    if(current&&p.id===current.id)return; /* current activate() se sync hota hai */
+    cloudSyncProfile(p,false);
+  });
 }
 function scheduleCloudSync(){
   cloudDirty=true;
@@ -74,9 +111,10 @@ function scheduleCloudSync(){
   var wait=Math.max(2000,20000-(Date.now()-cloudLast));
   cloudTimer=setTimeout(function(){cloudTimer=null;if(cloudDirty)cloudSyncNow(false)},wait);
 }
-window.addEventListener('online',function(){if(cloudDirty)cloudSyncNow(false)});
+window.addEventListener('online',function(){cloudSyncNow(false);cloudSyncAllProfiles()});
 document.addEventListener('visibilitychange',function(){
   if(document.hidden&&cloudDirty)cloudSyncNow(true);
+  else if(!document.hidden)cloudSyncNow(false);
 });
 window.addEventListener('pagehide',function(){if(cloudDirty)cloudSyncNow(true)});
 
@@ -484,4 +522,5 @@ var currentId=localStorage.getItem(CURRENT_KEY);
 var existing=profiles.find(function(p){return p.id===currentId});
 if(existing){activate(existing)}
 else{renderProfileCard();step=needsInstallStep()?-1:0;showOnboard()}
+cloudSyncAllProfiles();
 })();

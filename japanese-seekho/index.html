@@ -432,7 +432,19 @@ catch(e2){if(statusEl)statusEl.textContent='Copy this link: '+url;return'link'}
 }};
 document.getElementById('shareBtn').onclick=()=>window.shareApp(document.getElementById('shareStatus'));
 if(window.matchMedia('(display-mode: standalone)').matches){document.getElementById('installBtn').style.display='none';document.getElementById('installHelp').style.display='none'}
-if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+if('serviceWorker' in navigator){
+  /* Purane users ko naya version pakka mile: update check har baar,
+     naya service worker aate hi ek baar reload. */
+  const hadController=!!navigator.serviceWorker.controller;
+  let swReloaded=false;
+  navigator.serviceWorker.addEventListener('controllerchange',()=>{
+    if(hadController&&!swReloaded){swReloaded=true;location.reload()}
+  });
+  navigator.serviceWorker.register('sw.js',{updateViaCache:'none'})
+    .then(reg=>{reg.update().catch(()=>{});
+      document.addEventListener('visibilitychange',()=>{if(!document.hidden)reg.update().catch(()=>{})});
+    }).catch(()=>{});
+}
 renderPath();save();
 </script>
 <script src="write.js"></script>
